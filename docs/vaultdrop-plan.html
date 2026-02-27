@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VaultDrop — Build Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #03060f;
+  --bg2: #060d1a;
+  --bg3: #0b1424;
+  --blue: #1d4ed8;
+  --blue-mid: #2563eb;
+  --blue-light: #3b82f6;
+  --blue-pale: #93c5fd;
+  --cyan: #38bdf8;
+  --text: #e8f0ff;
+  --text-dim: #94a3c4;
+  --muted: #445072;
+  --border: rgba(29,78,216,0.2);
+  --border-hi: rgba(59,130,246,0.4);
+  --green: #10b981;
+  --green-bg: rgba(16,185,129,0.1);
+  --green-bdr: rgba(16,185,129,0.3);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245,158,11,0.1);
+  --amber-bdr: rgba(245,158,11,0.3);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --red-bdr: rgba(239,68,68,0.3);
+  --purple: #8b5cf6;
+  --purple-bg: rgba(139,92,246,0.1);
+  --purple-bdr: rgba(139,92,246,0.3);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(29,78,216,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29,78,216,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none; z-index: 0;
+}
+
+.blob {
+  position: fixed; border-radius: 50%; filter: blur(140px);
+  pointer-events: none; z-index: 0;
+}
+.blob-1 { width: 500px; height: 500px; background: rgba(29,78,216,0.08); top: -100px; right: 0; }
+.blob-2 { width: 400px; height: 400px; background: rgba(14,165,233,0.06); bottom: 0; left: -100px; }
+
+/* HEADER */
+header {
+  position: relative; z-index: 1;
+  border-bottom: 1px solid var(--border);
+  padding: 0 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+  background: rgba(3,6,15,0.8);
+  backdrop-filter: blur(20px);
+}
+.header-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 800;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  background: linear-gradient(90deg, var(--blue-pale), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header-tag {
+  font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 4px 12px; border-radius: 20px;
+}
+
+/* HERO */
+.hero {
+  position: relative; z-index: 1;
+  padding: 72px 60px 56px;
+  max-width: 1100px; margin: 0 auto;
+  text-align: center;
+}
+.hero-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--cyan); margin-bottom: 20px;
+}
+.hero-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 800; line-height: 0.95;
+  letter-spacing: -0.025em;
+  margin-bottom: 20px;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--blue-light), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  color: var(--text-dim); font-size: 13px; line-height: 1.7;
+  max-width: 560px; margin: 0 auto;
+}
+
+/* MAIN CONTENT */
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 1100px; margin: 0 auto;
+  padding: 0 60px 80px;
+}
+
+/* SECTION HEADER */
+.sec {
+  margin-bottom: 56px;
+}
+.sec-label {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.sec-label-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.sec-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+.sec-desc {
+  color: var(--text-dim); font-size: 11px; line-height: 1.65;
+  max-width: 600px; margin-bottom: 28px;
+}
+
+/* ARCHITECTURE DIAGRAM */
+.arch-diagram {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  margin-bottom: 28px;
+  overflow-x: auto;
+}
+
+.arch-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--blue-pale);
+  margin-bottom: 32px;
+  display: flex; align-items: center; gap: 10px;
+}
+.arch-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border);
+}
+
+.arch-row {
+  display: flex; align-items: stretch;
+  gap: 0; margin-bottom: 24px;
+}
+
+.arch-tier-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted);
+  padding-right: 16px;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 32px;
+  border-right: 1px solid var(--border);
+  margin-right: 20px;
+}
+
+.arch-nodes {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+}
+
+.arch-node {
+  padding: 12px 18px; border-radius: 10px;
+  font-size: 10px; font-weight: 500;
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.arch-node svg { flex-shrink: 0; }
+
+.node-blue { background: rgba(29,78,216,0.12); border-color: rgba(59,130,246,0.3); color: var(--blue-pale); }
+.node-green { background: var(--green-bg); border-color: var(--green-bdr); color: #34d399; }
+.node-amber { background: var(--amber-bg); border-color: var(--amber-bdr); color: #fbbf24; }
+.node-red { background: var(--red-bg); border-color: var(--red-bdr); color: #f87171; }
+.node-purple { background: var(--purple-bg); border-color: var(--purple-bdr); color: #a78bfa; }
+.node-cyan { background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.3); color: var(--cyan); }
+
+.arch-arrow {
+  display: flex; align-items: center;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* FLOW ARROWS between tiers */
+.arch-connector {
+  display: flex; justify-content: center;
+  padding: 4px 0 4px 52px;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+/* FEATURE CARDS */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.feature-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  transition: border-color 0.2s;
+}
+.feature-card:hover { border-color: var(--border-hi); }
+
+.fc-header {
+  display: flex; align-items: flex-start; gap: 14px;
+  margin-bottom: 16px;
+}
+.fc-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; border: 1px solid;
+}
+.fc-icon-blue { background: rgba(29,78,216,0.15); border-color: rgba(59,130,246,0.3); color: var(--blue-pale); }
+.fc-icon-green { background: var(--green-bg); border-color: var(--green-bdr); color: #34d399; }
+.fc-icon-amber { background: var(--amber-bg); border-color: var(--amber-bdr); color: #fbbf24; }
+.fc-icon-purple { background: var(--purple-bg); border-color: var(--purple-bdr); color: #a78bfa; }
+.fc-icon-cyan { background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.3); color: var(--cyan); }
+.fc-icon-red { background: var(--red-bg); border-color: var(--red-bdr); color: #f87171; }
+
+.fc-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 3px;
+}
+.fc-subtitle {
+  font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fc-items {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fc-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 10px; line-height: 1.5; color: var(--text-dim);
+}
+.fc-item::before {
+  content: '';
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--blue-light);
+  flex-shrink: 0; margin-top: 5px;
+}
+
+.fc-badge {
+  display: inline-block;
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 8px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: 'Syne', sans-serif;
+  margin-top: 14px;
+}
+.badge-new { background: var(--green-bg); color: #34d399; border: 1px solid var(--green-bdr); }
+.badge-update { background: var(--amber-bg); color: #fbbf24; border: 1px solid var(--amber-bdr); }
+.badge-backend { background: var(--purple-bg); color: #a78bfa; border: 1px solid var(--purple-bdr); }
+
+/* DATABASE SCHEMA */
+.schema-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.schema-table {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.schema-head {
+  padding: 12px 16px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.schema-table-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px; font-weight: 700;
+  color: var(--blue-pale);
+}
+.schema-table-icon { color: var(--muted); }
+.schema-body { padding: 10px 0; }
+.schema-field {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 16px;
+  font-size: 10px;
+}
+.schema-field:hover { background: rgba(29,78,216,0.04); }
+.schema-field-name { color: var(--text-dim); }
+.schema-field-type {
+  font-size: 9px; letter-spacing: 0.1em;
+  color: var(--cyan); opacity: 0.7;
+}
+.schema-pk {
+  font-size: 8px; color: #fbbf24;
+  border: 1px solid rgba(245,158,11,0.3);
+  padding: 1px 5px; border-radius: 3px;
+  margin-right: 6px;
+}
+.schema-fk {
+  font-size: 8px; color: var(--blue-pale);
+  border: 1px solid var(--border);
+  padding: 1px 5px; border-radius: 3px;
+  margin-right: 6px;
+}
+
+/* TIMELINE */
+.timeline {
+  position: relative;
+  padding-left: 28px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px; top: 6px; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--blue-mid), transparent);
+}
+
+.tl-item {
+  position: relative;
+  margin-bottom: 28px;
+}
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -24px; top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--blue-mid);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 8px var(--blue-mid);
+}
+
+.tl-phase {
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--cyan); margin-bottom: 4px;
+}
+.tl-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 8px;
+}
+.tl-items {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.tl-tag {
+  padding: 4px 10px; border-radius: 5px;
+  font-size: 9px; letter-spacing: 0.08em;
+  border: 1px solid var(--border);
+  background: rgba(29,78,216,0.08);
+  color: var(--text-dim);
+}
+.tl-tag.done { background: var(--green-bg); border-color: var(--green-bdr); color: #34d399; }
+.tl-tag.next { background: rgba(29,78,216,0.15); border-color: var(--border-hi); color: var(--blue-pale); }
+
+/* TECH STACK */
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.stack-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.stack-role {
+  font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 6px;
+}
+.stack-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 4px;
+}
+.stack-why {
+  font-size: 9px; color: var(--text-dim); line-height: 1.5;
+}
+.stack-free {
+  display: inline-block; margin-top: 8px;
+  padding: 2px 7px; border-radius: 4px;
+  font-size: 8px; font-weight: 700;
+  background: var(--green-bg); color: #34d399;
+  border: 1px solid var(--green-bdr);
+  font-family: 'Syne', sans-serif;
+}
+.stack-paid {
+  display: inline-block; margin-top: 8px;
+  padding: 2px 7px; border-radius: 4px;
+  font-size: 8px; font-weight: 700;
+  background: var(--amber-bg); color: #fbbf24;
+  border: 1px solid var(--amber-bdr);
+  font-family: 'Syne', sans-serif;
+}
+
+/* DIVIDER */
+.divider {
+  height: 1px; background: var(--border);
+  margin: 52px 0;
+  position: relative;
+}
+.divider-label {
+  position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: var(--bg);
+  padding: 0 16px;
+  font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* CHAT WIREFRAME */
+.wireframe {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.wf-bar {
+  padding: 12px 18px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 10px; font-weight: 600;
+  font-family: 'Syne', sans-serif;
+}
+.wf-dot { width: 8px; height: 8px; border-radius: 50%; }
+.wf-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.wf-msg {
+  display: flex; gap: 10px; align-items: flex-start;
+  max-width: 70%;
+}
+.wf-msg.self { margin-left: auto; flex-direction: row-reverse; }
+.wf-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-family: 'Syne', sans-serif; font-weight: 700;
+}
+.wf-av-admin { background: rgba(29,78,216,0.3); color: var(--blue-pale); border: 1px solid var(--border); }
+.wf-av-user { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid var(--green-bdr); }
+.wf-bubble {
+  padding: 10px 14px; border-radius: 10px;
+  font-size: 10px; line-height: 1.5;
+}
+.wf-bubble-admin { background: rgba(29,78,216,0.15); border: 1px solid var(--border); color: var(--text-dim); border-radius: 10px 10px 10px 2px; }
+.wf-bubble-user { background: rgba(16,185,129,0.1); border: 1px solid var(--green-bdr); color: var(--text-dim); border-radius: 10px 10px 2px 10px; }
+.wf-timestamp { font-size: 8px; color: var(--muted); margin-top: 4px; }
+.wf-delivered {
+  margin: 0 auto;
+  padding: 6px 14px; border-radius: 20px;
+  background: var(--green-bg); border: 1px solid var(--green-bdr);
+  font-size: 9px; color: #34d399; letter-spacing: 0.1em;
+  text-transform: uppercase; font-family: 'Syne', sans-serif;
+  display: flex; align-items: center; gap: 6px;
+}
+.wf-input-row {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 8px; align-items: center;
+}
+.wf-input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px;
+  font-size: 10px; color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+}
+.wf-btn {
+  padding: 8px 14px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--blue), #0369a1);
+  border: none; color: white;
+  font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  cursor: pointer;
+}
+.wf-deliver-btn {
+  padding: 8px 14px; border-radius: 7px;
+  background: var(--green-bg); border: 1px solid var(--green-bdr);
+  color: #34d399;
+  font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  cursor: pointer;
+}
+
+/* VOUCH WIREFRAME */
+.vouch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.vouch-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden;
+}
+.vouch-img {
+  width: 100%; height: 100px;
+  background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.vouch-verified {
+  position: absolute; top: 8px; right: 8px;
+  padding: 2px 7px; border-radius: 4px;
+  background: var(--green-bg); color: #34d399;
+  border: 1px solid var(--green-bdr);
+  font-size: 8px; font-weight: 700;
+  font-family: 'Syne', sans-serif;
+}
+.vouch-body { padding: 12px; }
+.vouch-buyer { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+.vouch-item { font-size: 9px; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.08em; }
+.vouch-date { font-size: 8px; color: var(--muted); }
+
+/* GAME MANAGER WIREFRAME */
+.game-manager {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+}
+.gm-head {
+  padding: 14px 18px; background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+}
+.gm-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.gm-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 14px; border-radius: 9px;
+  background: var(--bg3); border: 1px solid var(--border);
+}
+.gm-color {
+  width: 32px; height: 32px; border-radius: 8px;
+  flex-shrink: 0;
+}
+.gm-info { flex: 1; }
+.gm-name { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.gm-meta { font-size: 9px; letter-spacing: 0.1em; color: var(--muted); }
+.gm-actions { display: flex; gap: 6px; }
+.gm-add {
+  padding: 10px 14px; border-radius: 8px;
+  border: 2px dashed var(--border);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 10px; color: var(--muted);
+  cursor: pointer;
+}
+
+/* CALLOUT */
+.callout {
+  padding: 20px 24px; border-radius: 12px;
+  display: flex; gap: 14px; align-items: flex-start;
+  margin-bottom: 20px;
+}
+.callout-blue { background: rgba(29,78,216,0.08); border: 1px solid var(--border); }
+.callout-amber { background: var(--amber-bg); border: 1px solid var(--amber-bdr); }
+.callout-green { background: var(--green-bg); border: 1px solid var(--green-bdr); }
+.callout-icon { flex-shrink: 0; margin-top: 2px; }
+.callout-title { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.callout-text { font-size: 10px; color: var(--text-dim); line-height: 1.6; }
+
+/* CODE BLOCK */
+.code-block {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px 24px;
+  font-size: 11px; line-height: 1.7;
+  overflow-x: auto; margin-bottom: 14px;
+  color: var(--text-dim);
+}
+.code-block .kw { color: #7dd3fc; }
+.code-block .str { color: #86efac; }
+.code-block .fn { color: var(--blue-pale); }
+.code-block .cmt { color: var(--muted); font-style: italic; }
+.code-block .type { color: #c4b5fd; }
+
+/* TOC */
+.toc {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px 28px;
+  margin-bottom: 48px;
+}
+.toc-title {
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--blue-pale); margin-bottom: 16px;
+}
+.toc-items { display: flex; flex-direction: column; gap: 8px; }
+.toc-item {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 11px; color: var(--text-dim); cursor: pointer;
+  padding: 6px 8px; border-radius: 6px;
+  transition: all 0.15s; text-decoration: none;
+}
+.toc-item:hover { background: rgba(29,78,216,0.08); color: var(--text); }
+.toc-num { font-size: 9px; color: var(--muted); width: 20px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<header>
+  <span class="header-logo">VaultDrop</span>
+  <span class="header-tag">Build Plan — v2.0</span>
+</header>
+
+<div class="hero">
+  <div class="hero-label"><span class="hero-dot"></span>Full Platform Roadmap</div>
+  <h1>What Gets Built.<br><em>How It Works.</em></h1>
+  <p class="hero-sub">A complete plan covering every new feature, the database schema, backend services, and the exact build order — so you know exactly what's coming and why.</p>
+</div>
+
+<div class="wrap">
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <div class="toc-items">
+      <a class="toc-item" href="#arch"><span class="toc-num">01</span>Platform Architecture</a>
+      <a class="toc-item" href="#features"><span class="toc-num">02</span>New Features — What's Being Added</a>
+      <a class="toc-item" href="#wireframes"><span class="toc-num">03</span>Visual Wireframes — Games, Vouches, Chat</a>
+      <a class="toc-item" href="#schema"><span class="toc-num">04</span>Database Schema</a>
+      <a class="toc-item" href="#backend"><span class="toc-num">05</span>Backend Plan — Supabase Setup</a>
+      <a class="toc-item" href="#stack"><span class="toc-num">06</span>Tech Stack</a>
+      <a class="toc-item" href="#timeline"><span class="toc-num">07</span>Build Order</a>
+    </div>
+  </div>
+
+  <!-- 01 ARCHITECTURE -->
+  <div class="sec" id="arch">
+    <div class="sec-label" style="color:var(--cyan)">
+      <span class="sec-label-dot" style="background:var(--cyan)"></span>01 — Architecture
+    </div>
+    <div class="sec-title">How the Whole Platform Connects</div>
+    <p class="sec-desc">VaultDrop is made up of three layers — the frontend your buyers see, the admin panel you use, and the Supabase backend that holds everything together. Here's how they talk to each other.</p>
+
+    <div class="arch-diagram">
+      <div class="arch-title">System Architecture</div>
+
+      <!-- Tier: Users -->
+      <div class="arch-row">
+        <div class="arch-tier-label">Users</div>
+        <div class="arch-nodes">
+          <div class="arch-node node-blue">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            store.html (Buyer Store)
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node node-green">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Chat (Buyer Side)
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node node-purple">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>
+            Vouches (Public Page)
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-connector">↕ reads / writes via Supabase JS SDK</div>
+
+      <!-- Tier: Backend -->
+      <div class="arch-row">
+        <div class="arch-tier-label">Backend</div>
+        <div class="arch-nodes">
+          <div class="arch-node node-cyan">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            Supabase DB (Postgres)
+          </div>
+          <div class="arch-arrow">+</div>
+          <div class="arch-node node-cyan">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            Supabase Realtime (Chat)
+          </div>
+          <div class="arch-arrow">+</div>
+          <div class="arch-node node-cyan">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Supabase Auth (Login)
+          </div>
+          <div class="arch-arrow">+</div>
+          <div class="arch-node node-cyan">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Supabase Storage (Images)
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-connector">↕ admin auth protected</div>
+
+      <!-- Tier: Admin -->
+      <div class="arch-row">
+        <div class="arch-tier-label">Admin</div>
+        <div class="arch-nodes">
+          <div class="arch-node node-amber">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            admin.html (Dashboard)
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node node-amber">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Chat Admin View
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node node-amber">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>
+            Post Vouches
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node node-amber">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Manage Games
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-connector">↕ payment webhook</div>
+
+      <!-- Tier: Payments -->
+      <div class="arch-row">
+        <div class="arch-tier-label">Payments</div>
+        <div class="arch-nodes">
+          <div class="arch-node node-red">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Stripe Checkout
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node node-red">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Webhook → Supabase
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node node-red">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Auto-create Order + Open Chat
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-label">New Features</span></div>
+
+  <!-- 02 FEATURES -->
+  <div class="sec" id="features">
+    <div class="sec-label" style="color:var(--blue-pale)">
+      <span class="sec-label-dot" style="background:var(--blue-pale)"></span>02 — Features
+    </div>
+    <div class="sec-title">What's Being Added</div>
+    <p class="sec-desc">Three major new systems plus updates to the existing store and admin. Each card below explains exactly what gets built and where it lives.</p>
+
+    <div class="feature-grid">
+
+      <!-- GAMES SYSTEM -->
+      <div class="feature-card">
+        <div class="fc-header">
+          <div class="fc-icon fc-icon-amber">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div>
+            <div class="fc-title">Games Manager</div>
+            <div class="fc-subtitle">Admin Panel — New Page</div>
+          </div>
+        </div>
+        <ul class="fc-items">
+          <li class="fc-item">Admin creates a game with a name, accent color, and optional icon/image</li>
+          <li class="fc-item">Each game gets its own tab on the store + its own filter section</li>
+          <li class="fc-item">When creating a listing, the Game dropdown pulls from your created games — not a hardcoded list</li>
+          <li class="fc-item">Games can be toggled visible/hidden — hide a game to pull it from the store without deleting</li>
+          <li class="fc-item">Item counts per game shown in the manager</li>
+        </ul>
+        <span class="fc-badge badge-new">New System</span>
+      </div>
+
+      <!-- VOUCHES -->
+      <div class="feature-card">
+        <div class="fc-header">
+          <div class="fc-icon fc-icon-green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>
+          </div>
+          <div>
+            <div class="fc-title">Vouch Channel</div>
+            <div class="fc-subtitle">Public Page + Admin Post Tool</div>
+          </div>
+        </div>
+        <ul class="fc-items">
+          <li class="fc-item">Public <strong style="color:var(--text)">/vouches</strong> page on the store — visible to all buyers as social proof</li>
+          <li class="fc-item">Admin posts vouches from the admin panel — uploads a screenshot (PNG/JPG) as proof</li>
+          <li class="fc-item">Each vouch shows: screenshot image, buyer username, item purchased, and date</li>
+          <li class="fc-item">Vouches auto-display in a masonry grid, newest first</li>
+          <li class="fc-item">Admin can delete any vouch from the panel</li>
+          <li class="fc-item">Images stored in Supabase Storage bucket</li>
+        </ul>
+        <span class="fc-badge badge-new">New System</span>
+      </div>
+
+      <!-- CHAT -->
+      <div class="feature-card">
+        <div class="fc-header">
+          <div class="fc-icon fc-icon-blue">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div>
+            <div class="fc-title">Order Chat + Delivery</div>
+            <div class="fc-subtitle">Buyer + Admin — Real-time</div>
+          </div>
+        </div>
+        <ul class="fc-items">
+          <li class="fc-item">When an order is created, a chat thread automatically opens for that order</li>
+          <li class="fc-item">Buyer can open the chat from their Order History page at any time</li>
+          <li class="fc-item">Admin sees all open chats in a chat inbox on the admin panel — sorted by unread/pending</li>
+          <li class="fc-item">Admin messages the buyer their item code or delivery instructions directly in the thread</li>
+          <li class="fc-item">Admin has a <strong style="color:var(--text)">"Mark as Delivered"</strong> button inside the chat — changes order status</li>
+          <li class="fc-item">Real-time messages via Supabase Realtime — no page refresh needed</li>
+        </ul>
+        <span class="fc-badge badge-new">New System</span>
+      </div>
+
+      <!-- STORE UPDATES -->
+      <div class="feature-card">
+        <div class="fc-header">
+          <div class="fc-icon fc-icon-cyan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div>
+            <div class="fc-title">Store Updates</div>
+            <div class="fc-subtitle">store.html — Updates</div>
+          </div>
+        </div>
+        <ul class="fc-items">
+          <li class="fc-item">Game tabs now load dynamically from the database — not hardcoded</li>
+          <li class="fc-item">New <strong style="color:var(--text)">/vouches</strong> nav link added to the top bar</li>
+          <li class="fc-item">Buyer login connects to Supabase Auth (real accounts)</li>
+          <li class="fc-item">Order History page added — shows all past purchases with chat button per order</li>
+          <li class="fc-item">Stripe Checkout integration — clicking "Pay Now" opens a real Stripe payment session</li>
+        </ul>
+        <span class="fc-badge badge-update">Updates</span>
+      </div>
+
+      <!-- ADMIN UPDATES -->
+      <div class="feature-card">
+        <div class="fc-header">
+          <div class="fc-icon fc-icon-purple">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <div>
+            <div class="fc-title">Admin Dashboard Updates</div>
+            <div class="fc-subtitle">admin.html — Updates</div>
+          </div>
+        </div>
+        <ul class="fc-items">
+          <li class="fc-item">New <strong style="color:var(--text)">Games</strong> page — create/edit/delete/toggle games with color pickers</li>
+          <li class="fc-item">New <strong style="color:var(--text)">Vouches</strong> page — upload proof screenshots, tag buyer + item</li>
+          <li class="fc-item">New <strong style="color:var(--text)">Chat Inbox</strong> — all order threads in one place with unread badges</li>
+          <li class="fc-item">Listing form game dropdown is now dynamic (pulls from Games table)</li>
+          <li class="fc-item">Real data from Supabase instead of hardcoded dummy data</li>
+        </ul>
+        <span class="fc-badge badge-update">Updates</span>
+      </div>
+
+      <!-- BACKEND -->
+      <div class="feature-card">
+        <div class="fc-header">
+          <div class="fc-icon fc-icon-red">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <div>
+            <div class="fc-title">Supabase Backend</div>
+            <div class="fc-subtitle">Database + Auth + Storage + Realtime</div>
+          </div>
+        </div>
+        <ul class="fc-items">
+          <li class="fc-item">6 database tables: games, items, orders, messages, vouches, users</li>
+          <li class="fc-item">Supabase Auth handles buyer signup/login — admin protected by a separate role check</li>
+          <li class="fc-item">Supabase Storage: two buckets — <code style="color:var(--cyan)">item-images</code> and <code style="color:var(--cyan)">vouch-screenshots</code></li>
+          <li class="fc-item">Supabase Realtime subscribed on the <code style="color:var(--cyan)">messages</code> table — live chat without polling</li>
+          <li class="fc-item">Stripe webhook creates order row + first message on successful payment</li>
+        </ul>
+        <span class="fc-badge badge-backend">Backend</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-label">Wireframes</span></div>
+
+  <!-- 03 WIREFRAMES -->
+  <div class="sec" id="wireframes">
+    <div class="sec-label" style="color:var(--green)">
+      <span class="sec-label-dot" style="background:var(--green)"></span>03 — Visual Wireframes
+    </div>
+    <div class="sec-title">How It Will Look</div>
+    <p class="sec-desc">Wireframe previews of the three new systems so you can see exactly how they'll feel before any code is written.</p>
+
+    <!-- GAMES MANAGER WIREFRAME -->
+    <div style="margin-bottom:32px;">
+      <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue-pale);margin-bottom:14px;">Games Manager (Admin)</div>
+      <div class="game-manager">
+        <div class="gm-head">
+          Games
+          <button style="padding:6px 14px;border-radius:6px;background:linear-gradient(135deg,var(--blue),#0369a1);border:none;color:white;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;">+ New Game</button>
+        </div>
+        <div class="gm-body">
+          <div class="gm-row">
+            <div class="gm-color" style="background:linear-gradient(135deg,#1d4ed8,#0ea5e9);"></div>
+            <div class="gm-info">
+              <div class="gm-name">Steal a Brainrot</div>
+              <div class="gm-meta">8 items · Visible</div>
+            </div>
+            <div class="gm-actions">
+              <div style="padding:4px 10px;border-radius:4px;background:var(--green-bg);color:#34d399;border:1px solid var(--green-bdr);font-size:9px;font-family:'Syne',sans-serif;font-weight:700;">Active</div>
+              <div style="width:28px;height:28px;border-radius:6px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="gm-row">
+            <div class="gm-color" style="background:linear-gradient(135deg,#7c3aed,#ec4899);"></div>
+            <div class="gm-info">
+              <div class="gm-name">Donut SMP</div>
+              <div class="gm-meta">6 items · Visible</div>
+            </div>
+            <div class="gm-actions">
+              <div style="padding:4px 10px;border-radius:4px;background:var(--green-bg);color:#34d399;border:1px solid var(--green-bdr);font-size:9px;font-family:'Syne',sans-serif;font-weight:700;">Active</div>
+              <div style="width:28px;height:28px;border-radius:6px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="gm-row" style="opacity:0.5;">
+            <div class="gm-color" style="background:linear-gradient(135deg,#059669,#0891b2);"></div>
+            <div class="gm-info">
+              <div class="gm-name">Future Game 3</div>
+              <div class="gm-meta">0 items · Hidden</div>
+            </div>
+            <div class="gm-actions">
+              <div style="padding:4px 10px;border-radius:4px;background:var(--amber-bg);color:#fbbf24;border:1px solid var(--amber-bdr);font-size:9px;font-family:'Syne',sans-serif;font-weight:700;">Hidden</div>
+            </div>
+          </div>
+          <div class="gm-add">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add New Game
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOUCH WIREFRAME -->
+    <div style="margin-bottom:32px;">
+      <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--green);margin-bottom:14px;">Vouch Channel (Public Store Page)</div>
+      <div class="vouch-grid">
+        <div class="vouch-card">
+          <div class="vouch-img">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(59,130,246,0.2)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 18 0"/><path d="M9 21V9"/></svg>
+            <span class="vouch-verified">✓ Verified</span>
+          </div>
+          <div class="vouch-body">
+            <div class="vouch-buyer">xKingSlayer</div>
+            <div class="vouch-item">SMP Founder Badge · Donut SMP</div>
+            <div class="vouch-date">Feb 26, 2026</div>
+          </div>
+        </div>
+        <div class="vouch-card">
+          <div class="vouch-img">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(59,130,246,0.2)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 18 0"/><path d="M9 21V9"/></svg>
+            <span class="vouch-verified">✓ Verified</span>
+          </div>
+          <div class="vouch-body">
+            <div class="vouch-buyer">Pro_Donut99</div>
+            <div class="vouch-item">Galaxy Bundle · Steal a Brainrot</div>
+            <div class="vouch-date">Feb 25, 2026</div>
+          </div>
+        </div>
+        <div class="vouch-card">
+          <div class="vouch-img">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(59,130,246,0.2)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 18 0"/><path d="M9 21V9"/></svg>
+            <span class="vouch-verified">✓ Verified</span>
+          </div>
+          <div class="vouch-body">
+            <div class="vouch-buyer">VoidRunner_</div>
+            <div class="vouch-item">Electric Aura Pack · Steal a Brainrot</div>
+            <div class="vouch-date">Feb 24, 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT WIREFRAME -->
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue-pale);margin-bottom:14px;">Order Chat — Admin View</div>
+      <div class="wireframe">
+        <div class="wf-bar">
+          <span class="wf-dot" style="background:#34d399;"></span>
+          Order #4021 — SMP Founder Badge
+          <span style="margin-left:auto;font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;">xKingSlayer</span>
+        </div>
+        <div class="wf-body">
+          <div class="wf-msg">
+            <div class="wf-avatar wf-av-user">K</div>
+            <div>
+              <div class="wf-bubble wf-bubble-user">Hey, I just bought the SMP Founder Badge — how do I get it?</div>
+              <div class="wf-timestamp">2:14 PM</div>
+            </div>
+          </div>
+          <div class="wf-msg self">
+            <div class="wf-avatar wf-av-admin">A</div>
+            <div>
+              <div class="wf-bubble wf-bubble-admin">Hey! I'll get that to you right now. Your code is: <strong style="color:var(--blue-pale);">VAULT-FOUND-X82K</strong></div>
+              <div class="wf-timestamp" style="text-align:right;">2:15 PM</div>
+            </div>
+          </div>
+          <div class="wf-msg">
+            <div class="wf-avatar wf-av-user">K</div>
+            <div>
+              <div class="wf-bubble wf-bubble-user">Got it, thanks so much! 🔥</div>
+              <div class="wf-timestamp">2:16 PM</div>
+            </div>
+          </div>
+          <div class="wf-delivered">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Order marked as delivered
+          </div>
+        </div>
+        <div class="wf-input-row">
+          <div class="wf-input">Type a message or paste delivery code...</div>
+          <button class="wf-deliver-btn">✓ Mark Delivered</button>
+          <button class="wf-btn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-label">Database</span></div>
+
+  <!-- 04 SCHEMA -->
+  <div class="sec" id="schema">
+    <div class="sec-label" style="color:var(--cyan)">
+      <span class="sec-label-dot" style="background:var(--cyan)"></span>04 — Database Schema
+    </div>
+    <div class="sec-title">All 6 Tables</div>
+    <p class="sec-desc">Every table that lives in Supabase (Postgres). PK = primary key, FK = foreign key linking to another table.</p>
+
+    <div class="schema-grid">
+
+      <div class="schema-table">
+        <div class="schema-head">
+          <span class="schema-table-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--blue-pale)" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+          <span class="schema-table-name">games</span>
+        </div>
+        <div class="schema-body">
+          <div class="schema-field"><span><span class="schema-pk">PK</span><span class="schema-field-name">id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span class="schema-field-name">name</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">accent_color</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">icon_url</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">visible</span><span class="schema-field-type">boolean</span></div>
+          <div class="schema-field"><span class="schema-field-name">created_at</span><span class="schema-field-type">timestamptz</span></div>
+        </div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-head">
+          <span class="schema-table-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--blue-pale)" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 18 0"/><path d="M9 21V9"/></svg></span>
+          <span class="schema-table-name">items</span>
+        </div>
+        <div class="schema-body">
+          <div class="schema-field"><span><span class="schema-pk">PK</span><span class="schema-field-name">id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span><span class="schema-fk">FK</span><span class="schema-field-name">game_id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span class="schema-field-name">name</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">category</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">rarity</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">price</span><span class="schema-field-type">numeric</span></div>
+          <div class="schema-field"><span class="schema-field-name">original_price</span><span class="schema-field-type">numeric</span></div>
+          <div class="schema-field"><span class="schema-field-name">stock</span><span class="schema-field-type">integer</span></div>
+          <div class="schema-field"><span class="schema-field-name">image_url</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">description</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">limited</span><span class="schema-field-type">boolean</span></div>
+          <div class="schema-field"><span class="schema-field-name">status</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">visible</span><span class="schema-field-type">boolean</span></div>
+        </div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-head">
+          <span class="schema-table-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--blue-pale)" stroke-width="2" stroke-linecap="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <span class="schema-table-name">orders</span>
+        </div>
+        <div class="schema-body">
+          <div class="schema-field"><span><span class="schema-pk">PK</span><span class="schema-field-name">id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span><span class="schema-fk">FK</span><span class="schema-field-name">user_id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span><span class="schema-fk">FK</span><span class="schema-field-name">item_id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span class="schema-field-name">stripe_session_id</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">amount_paid</span><span class="schema-field-type">numeric</span></div>
+          <div class="schema-field"><span class="schema-field-name">status</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">created_at</span><span class="schema-field-type">timestamptz</span></div>
+        </div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-head">
+          <span class="schema-table-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--blue-pale)" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <span class="schema-table-name">messages</span>
+        </div>
+        <div class="schema-body">
+          <div class="schema-field"><span><span class="schema-pk">PK</span><span class="schema-field-name">id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span><span class="schema-fk">FK</span><span class="schema-field-name">order_id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span class="schema-field-name">sender_role</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">content</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">created_at</span><span class="schema-field-type">timestamptz</span></div>
+        </div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-head">
+          <span class="schema-table-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--blue-pale)" stroke-width="2" stroke-linecap="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg></span>
+          <span class="schema-table-name">vouches</span>
+        </div>
+        <div class="schema-body">
+          <div class="schema-field"><span><span class="schema-pk">PK</span><span class="schema-field-name">id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span class="schema-field-name">buyer_username</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">item_name</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">screenshot_url</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">created_at</span><span class="schema-field-type">timestamptz</span></div>
+        </div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-head">
+          <span class="schema-table-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--blue-pale)" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+          <span class="schema-table-name">users (auth)</span>
+        </div>
+        <div class="schema-body">
+          <div class="schema-field"><span><span class="schema-pk">PK</span><span class="schema-field-name">id</span></span><span class="schema-field-type">uuid</span></div>
+          <div class="schema-field"><span class="schema-field-name">email</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">username</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">role</span><span class="schema-field-type">text</span></div>
+          <div class="schema-field"><span class="schema-field-name">created_at</span><span class="schema-field-type">timestamptz</span></div>
+          <div style="padding:8px 16px 4px;font-size:9px;color:var(--muted);">Managed by Supabase Auth</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-label">Backend Plan</span></div>
+
+  <!-- 05 BACKEND -->
+  <div class="sec" id="backend">
+    <div class="sec-label" style="color:var(--purple)">
+      <span class="sec-label-dot" style="background:var(--purple)"></span>05 — Backend Plan
+    </div>
+    <div class="sec-title">How the Backend Gets Set Up</div>
+    <p class="sec-desc">Everything runs on Supabase — which is free to start. Here's the exact setup needed and how each piece works in the real app.</p>
+
+    <div class="callout callout-blue" style="margin-bottom:20px;">
+      <div class="callout-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue-pale)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div>
+        <div class="callout-title">How to start</div>
+        <div class="callout-text">Go to supabase.com → create a free project → copy your project URL and anon key. That's what gets dropped into the frontend code to connect everything. No server required.</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;">
+        <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:12px;color:var(--cyan);">Auth Setup</div>
+        <div style="font-size:10px;color:var(--text-dim);line-height:1.7;">
+          Enable Email auth in Supabase dashboard. Buyers sign up with email + password. Admin is just a special user in the <code style="color:var(--cyan)">users</code> table with <code style="color:var(--cyan)">role = 'admin'</code>. The admin.html page checks for this role on load — if it's not there, it redirects to the store.
+        </div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;">
+        <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:12px;color:var(--cyan);">Storage Buckets</div>
+        <div style="font-size:10px;color:var(--text-dim);line-height:1.7;">
+          Create two buckets in Supabase Storage: <code style="color:var(--cyan)">item-images</code> (public, for listing photos) and <code style="color:var(--cyan)">vouch-screenshots</code> (public, for vouch proof). The admin uploads directly from the browser — no S3 or extra setup needed.
+        </div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;">
+        <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:12px;color:var(--cyan);">Realtime Chat</div>
+        <div style="font-size:10px;color:var(--text-dim);line-height:1.7;">
+          Enable Realtime on the <code style="color:var(--cyan)">messages</code> table in Supabase. The frontend subscribes to new rows filtered by <code style="color:var(--cyan)">order_id</code>. Every time a message is inserted, it fires instantly on both sides — no polling, no websocket setup.
+        </div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;">
+        <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:12px;color:var(--cyan);">Stripe Webhook</div>
+        <div style="font-size:10px;color:var(--text-dim);line-height:1.7;">
+          A Supabase Edge Function (serverless, free tier) handles the Stripe <code style="color:var(--cyan)">checkout.session.completed</code> event. It creates the order row, sets status to <code style="color:var(--cyan)">'pending'</code>, and inserts a first system message: "Order received — admin will deliver soon."
+        </div>
+      </div>
+
+    </div>
+
+    <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue-pale);margin-bottom:12px;">Example: How a purchase flows end-to-end</div>
+    <div class="code-block">
+<span class="cmt">// 1. Buyer clicks "Checkout" → Stripe Checkout session created</span>
+<span class="kw">const</span> session = <span class="kw">await</span> stripe.checkout.sessions.<span class="fn">create</span>({
+  line_items: [{ price_data: { unit_amount: <span class="str">999</span>, currency: <span class="str">'usd'</span> }, quantity: <span class="str">1</span> }],
+  metadata: { item_id: <span class="str">'uuid-here'</span>, user_id: <span class="str">'uuid-here'</span> },
+  success_url: <span class="str">'https://yourstore.com/orders'</span>,
+});
+
+<span class="cmt">// 2. Stripe fires webhook → Supabase Edge Function receives it</span>
+<span class="cmt">// 3. Edge Function creates order + first message</span>
+<span class="kw">const</span> { data: order } = <span class="kw">await</span> supabase
+  .from(<span class="str">'orders'</span>)
+  .<span class="fn">insert</span>({ user_id, item_id, stripe_session_id, status: <span class="str">'pending'</span> });
+
+<span class="kw">await</span> supabase.from(<span class="str">'messages'</span>).<span class="fn">insert</span>({
+  order_id: order.id,
+  sender_role: <span class="str">'system'</span>,
+  content: <span class="str">'Order received! Admin will deliver your item shortly.'</span>
+});
+
+<span class="cmt">// 4. Admin sees new chat appear in inbox → sends delivery code</span>
+<span class="cmt">// 5. Admin clicks "Mark Delivered" → order status → 'delivered'</span>
+<span class="kw">await</span> supabase.from(<span class="str">'orders'</span>).<span class="fn">update</span>({ status: <span class="str">'delivered'</span> }).eq(<span class="str">'id'</span>, orderId);
+    </div>
+
+  </div>
+
+  <div class="divider"><span class="divider-label">Tech Stack</span></div>
+
+  <!-- 06 STACK -->
+  <div class="sec" id="stack">
+    <div class="sec-label" style="color:var(--amber)">
+      <span class="sec-label-dot" style="background:var(--amber)"></span>06 — Tech Stack
+    </div>
+    <div class="sec-title">Every Tool Being Used</div>
+    <p class="sec-desc">Chosen to be as simple and free as possible while still being production-grade.</p>
+
+    <div class="stack-grid">
+      <div class="stack-card">
+        <div class="stack-role">Frontend</div>
+        <div class="stack-name">HTML + CSS + JS</div>
+        <div class="stack-why">Plain files — no framework needed. Easy to host, fast to load, no build step.</div>
+        <span class="stack-free">Free</span>
+      </div>
+      <div class="stack-card">
+        <div class="stack-role">Database + Auth + Realtime</div>
+        <div class="stack-name">Supabase</div>
+        <div class="stack-why">Postgres database, auth, file storage, and realtime subscriptions all in one. Free tier covers everything at your scale.</div>
+        <span class="stack-free">Free Tier</span>
+      </div>
+      <div class="stack-card">
+        <div class="stack-role">Payments</div>
+        <div class="stack-name">Stripe</div>
+        <div class="stack-why">Industry standard. Handles cards, Apple Pay, Google Pay. Takes ~2.9% + 30¢ per transaction — no monthly fee.</div>
+        <span class="stack-paid">Pay per sale</span>
+      </div>
+      <div class="stack-card">
+        <div class="stack-role">Hosting</div>
+        <div class="stack-name">Netlify / Vercel</div>
+        <div class="stack-why">Drag and drop your HTML files. Gets you a real URL instantly. Free tier is more than enough.</div>
+        <span class="stack-free">Free</span>
+      </div>
+      <div class="stack-card">
+        <div class="stack-role">Serverless Functions</div>
+        <div class="stack-name">Supabase Edge Functions</div>
+        <div class="stack-why">Used only for the Stripe webhook handler. Runs in the cloud, no server needed.</div>
+        <span class="stack-free">Free</span>
+      </div>
+      <div class="stack-card">
+        <div class="stack-role">Notifications (optional)</div>
+        <div class="stack-name">Discord Webhook</div>
+        <div class="stack-why">Ping your own Discord server when a new order comes in. One URL in settings — done.</div>
+        <span class="stack-free">Free</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-label">Build Order</span></div>
+
+  <!-- 07 TIMELINE -->
+  <div class="sec" id="timeline">
+    <div class="sec-label" style="color:var(--blue-light)">
+      <span class="sec-label-dot" style="background:var(--blue-light)"></span>07 — Build Order
+    </div>
+    <div class="sec-title">What Gets Built When</div>
+    <p class="sec-desc">The exact sequence — each phase builds on the last. Phases 1–2 are done. Phases 3–6 are what's next.</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-phase">Phase 1 — Complete</div>
+        <div class="tl-title">Store UI + Admin Dashboard</div>
+        <div class="tl-items">
+          <span class="tl-tag done">store.html</span>
+          <span class="tl-tag done">admin.html</span>
+          <span class="tl-tag done">Item cards with images</span>
+          <span class="tl-tag done">Cart panel</span>
+          <span class="tl-tag done">Item detail modal</span>
+          <span class="tl-tag done">Category filters</span>
+          <span class="tl-tag done">Listing form</span>
+          <span class="tl-tag done">Orders table</span>
+          <span class="tl-tag done">Navy blue theme</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-phase">Phase 2 — Next Build Session</div>
+        <div class="tl-title">Games Manager + Multi-Game Support</div>
+        <div class="tl-items">
+          <span class="tl-tag next">Games admin page</span>
+          <span class="tl-tag next">Create game (name + color)</span>
+          <span class="tl-tag next">Dynamic game tabs on store</span>
+          <span class="tl-tag next">Listing form → dynamic game dropdown</span>
+          <span class="tl-tag next">Toggle game visible/hidden</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-phase">Phase 3 — Next Build Session</div>
+        <div class="tl-title">Vouches System</div>
+        <div class="tl-items">
+          <span class="tl-tag next">Public /vouches page</span>
+          <span class="tl-tag next">Admin post vouch form</span>
+          <span class="tl-tag next">Screenshot upload</span>
+          <span class="tl-tag next">Buyer + item tag on each vouch</span>
+          <span class="tl-tag next">Delete vouch from admin</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-phase">Phase 4 — Next Build Session</div>
+        <div class="tl-title">Chat + Delivery System</div>
+        <div class="tl-items">
+          <span class="tl-tag next">Chat inbox in admin</span>
+          <span class="tl-tag next">Per-order chat thread</span>
+          <span class="tl-tag next">Buyer chat from order history</span>
+          <span class="tl-tag next">Mark as delivered button</span>
+          <span class="tl-tag next">Real-time messages (Supabase)</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-phase">Phase 5 — Backend Wiring</div>
+        <div class="tl-title">Supabase + Stripe Integration</div>
+        <div class="tl-items">
+          <span class="tl-tag next">Supabase project setup</span>
+          <span class="tl-tag next">6 tables created</span>
+          <span class="tl-tag next">Supabase Auth (buyer login)</span>
+          <span class="tl-tag next">Storage buckets</span>
+          <span class="tl-tag next">Stripe Checkout</span>
+          <span class="tl-tag next">Webhook Edge Function</span>
+          <span class="tl-tag next">Connect frontend to live data</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-phase">Phase 6 — Launch</div>
+        <div class="tl-title">Deploy + Go Live</div>
+        <div class="tl-items">
+          <span class="tl-tag next">Deploy to Netlify</span>
+          <span class="tl-tag next">Custom domain</span>
+          <span class="tl-tag next">Discord webhook for order pings</span>
+          <span class="tl-tag next">Test full purchase flow</span>
+          <span class="tl-tag next">Go live</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CTA -->
+  <div style="background:linear-gradient(135deg,rgba(29,78,216,0.12),rgba(14,165,233,0.06));border:1px solid var(--border-hi);border-radius:16px;padding:40px;text-align:center;">
+    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">Ready to build Phase 2?</div>
+    <div style="font-size:11px;color:var(--text-dim);max-width:480px;margin:0 auto 24px;line-height:1.7;">
+      Start a new chat and say <strong style="color:var(--text)">"build phase 2 — games manager"</strong> and I'll pick up exactly where this plan left off. Each phase can be built in a single session.
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <div style="padding:4px 14px;border-radius:5px;background:var(--green-bg);color:#34d399;border:1px solid var(--green-bdr);font-size:9px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Phase 1 Done</div>
+      <div style="padding:4px 14px;border-radius:5px;background:rgba(29,78,216,0.15);color:var(--blue-pale);border:1px solid var(--border-hi);font-size:9px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Phase 2 — Games</div>
+      <div style="padding:4px 14px;border-radius:5px;background:rgba(29,78,216,0.15);color:var(--blue-pale);border:1px solid var(--border-hi);font-size:9px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Phase 3 — Vouches</div>
+      <div style="padding:4px 14px;border-radius:5px;background:rgba(29,78,216,0.15);color:var(--blue-pale);border:1px solid var(--border-hi);font-size:9px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Phase 4 — Chat</div>
+      <div style="padding:4px 14px;border-radius:5px;background:rgba(29,78,216,0.15);color:var(--blue-pale);border:1px solid var(--border-hi);font-size:9px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Phase 5 — Backend</div>
+      <div style="padding:4px 14px;border-radius:5px;background:rgba(29,78,216,0.15);color:var(--blue-pale);border:1px solid var(--border-hi);font-size:9px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Phase 6 — Launch</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

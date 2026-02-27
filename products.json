@@ -1,0 +1,54 @@
+{
+  "games": [
+    {
+      "name": "Steal a Brainrot",
+      "accent_color": "#1d4ed8"
+    },
+    {
+      "name": "Donut SMP",
+      "accent_color": "#7c3aed"
+    }
+  ],
+  "items": [
+    {
+      "game": "Steal a Brainrot",
+      "name": "Galaxy Brainrot Bundle",
+      "category": "Bundles",
+      "rarity": "Legendary",
+      "price": 14.99,
+      "original_price": 24.99,
+      "stock": 3,
+      "limited": true,
+      "description": "The rarest bundle in Steal a Brainrot. Includes 3 legendary-tier cosmetics."
+    },
+    {
+      "game": "Steal a Brainrot",
+      "name": "Electric Aura Pack",
+      "category": "Skins / Cosmetics",
+      "rarity": "Rare",
+      "price": 4.99,
+      "original_price": 7.99,
+      "limited": false,
+      "description": "A full electric aura cosmetic pack with particle trails."
+    },
+    {
+      "game": "Donut SMP",
+      "name": "SMP Founder Badge",
+      "category": "Titles & Badges",
+      "rarity": "Legendary",
+      "price": 19.99,
+      "stock": 1,
+      "limited": true,
+      "description": "The original Donut SMP Founder Badge."
+    },
+    {
+      "game": "Donut SMP",
+      "name": "VIP Donut Pass",
+      "category": "VIP / Ranks",
+      "rarity": "Rare",
+      "price": 7.99,
+      "limited": false,
+      "description": "Monthly VIP rank on Donut SMP."
+    }
+  ]
+}

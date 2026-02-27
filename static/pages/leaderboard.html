@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard — DrewShop</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03060f;--bg2:#060d1a;--bg3:#0b1424;--blue:#1d4ed8;--blue-pale:#93c5fd;--cyan:#38bdf8;--text:#e8f0ff;--text-dim:#94a3c4;--muted:#445072;--border:rgba(29,78,216,0.2);--green:#10b981;--amber:#f59e0b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh;}
+nav{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:rgba(3,6,15,0.88);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;background:linear-gradient(90deg,var(--blue-pale),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;}
+.nav-links{display:flex;align-items:center;gap:20px;}
+.nav-links a{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;}
+.nav-links a:hover{color:var(--text);}
+.nav-avatar{width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;background:rgba(29,78,216,0.2);border:1px solid var(--border);}
+.nav-avatar img{width:100%;height:100%;object-fit:cover;}
+.nav-avatar-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue-pale);}
+.wrap{max-width:700px;margin:0 auto;padding:48px 40px;}
+h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px;}
+.sub{color:var(--text-dim);font-size:12px;margin-bottom:32px;}
+.lb-list{display:flex;flex-direction:column;gap:12px;}
+.lb-row{display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;}
+.lb-row.top1{border-color:rgba(255,215,0,0.4);background:linear-gradient(135deg,rgba(255,215,0,0.08),var(--bg2));}
+.lb-row.top2{border-color:rgba(192,192,192,0.4);background:linear-gradient(135deg,rgba(192,192,192,0.06),var(--bg2));}
+.lb-row.top3{border-color:rgba(205,127,50,0.4);background:linear-gradient(135deg,rgba(205,127,50,0.06),var(--bg2));}
+.lb-rank{width:36px;font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--muted);text-align:center;}
+.lb-row.top1 .lb-rank{color:#ffd700;}
+.lb-row.top2 .lb-rank{color:#c0c0c0;}
+.lb-row.top3 .lb-rank{color:#cd7f32;}
+.lb-avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;background:rgba(29,78,216,0.2);border:1px solid var(--border);}
+.lb-avatar img{width:100%;height:100%;object-fit:cover;}
+.lb-avatar-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--blue-pale);}
+.lb-info{flex:1;min-width:0;}
+.lb-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:2px;}
+.lb-spent{font-size:11px;color:var(--cyan);font-weight:600;}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="store.html">DrewShop</a>
+  <div class="nav-links">
+    <a href="store.html">Store</a>
+    <a href="vouches.html">Vouches</a>
+    <a href="orders.html">My Orders</a>
+    <a href="leaderboard.html">Leaderboard</a>
+    <a href="settings.html">Settings</a>
+    <a href="settings.html" id="navAvatarLink" style="display:none;margin-left:8px;">
+      <div class="nav-avatar"><img id="navAvatarImg" src="" alt="" style="display:none;"><div class="nav-avatar-ph" id="navAvatarPh">?</div></div>
+    </a>
+  </div>
+</nav>
+<div class="wrap">
+  <h1>Top Buyers</h1>
+  <p class="sub">Our most valued customers by total spent on delivered orders.</p>
+  <div class="lb-list" id="lbList"></div>
+</div>
+<script src="/static/js/api.js"></script>
+<script>
+async function initNavAvatar() {
+  try {
+    const { user } = await API.auth.me();
+    const link = document.getElementById('navAvatarLink');
+    if (user && link) {
+      link.style.display = 'inline-flex';
+      const img = document.getElementById('navAvatarImg');
+      const ph = document.getElementById('navAvatarPh');
+      if (user.profile_picture_url) {
+        img.src = user.profile_picture_url;
+        img.style.display = 'block';
+        if (ph) ph.style.display = 'none';
+      } else {
+        if (ph) { ph.style.display = 'flex'; ph.textContent = (user.username||user.email||'?').charAt(0).toUpperCase(); }
+      }
+    }
+  } catch (_) {}
+}
+async function load() {
+  initNavAvatar();
+  try {
+    const list = await API.leaderboard(20);
+    const el = document.getElementById('lbList');
+    el.innerHTML = list.length ? list.map((u, i) => {
+      const topClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+      const avatarHtml = u.profile_picture_url
+        ? `<img src="${(u.profile_picture_url||'').replace(/"/g,'&quot;')}" alt="">`
+        : `<div class="lb-avatar-ph">${(u.username||'?').charAt(0).toUpperCase()}</div>`;
+      const discount = u.rank <= 3 ? {1:30,2:20,3:10}[u.rank] : 0;
+      const discountBadge = discount ? `<span style="font-size:9px;color:var(--green);margin-left:6px;">${discount}% off all purchases</span>` : '';
+      return `<div class="lb-row ${topClass}">
+        <span class="lb-rank">#${u.rank}</span>
+        <div class="lb-avatar">${avatarHtml}</div>
+        <div class="lb-info">
+          <div class="lb-name">${(u.username||'Anonymous').replace(/</g,'&lt;')}${discountBadge}</div>
+          <div class="lb-spent">$${Number(u.total_spent).toFixed(2)} spent</div>
+        </div>
+      </div>`;
+    }).join('') : '<p style="color:var(--muted);">No purchases yet. Be the first!</p>';
+  } catch (e) {
+    document.getElementById('lbList').innerHTML = '<p style="color:var(--muted);">Could not load leaderboard.</p>';
+  }
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders — DrewShop</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03060f;--bg2:#060d1a;--bg3:#0b1424;--blue:#1d4ed8;--blue-pale:#93c5fd;--cyan:#38bdf8;--text:#e8f0ff;--text-dim:#94a3c4;--muted:#445072;--border:rgba(29,78,216,0.2);--green:#10b981;--green-bg:rgba(16,185,129,0.1);--green-bdr:rgba(16,185,129,0.3);--amber:#f59e0b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh;}
+nav{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:rgba(3,6,15,0.88);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;background:linear-gradient(90deg,var(--blue-pale),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;}
+.nav-links{display:flex;gap:20px;}
+.nav-links a{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;}
+.nav-links a:hover{color:var(--text);}
+.nav-avatar-wrap{display:flex;align-items:center;gap:12px;}
+.nav-avatar{width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;background:rgba(29,78,216,0.2);border:1px solid var(--border);}
+.nav-avatar img{width:100%;height:100%;object-fit:cover;}
+.nav-avatar-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue-pale);}
+.wrap{max-width:1100px;margin:0 auto;padding:48px 40px;}
+h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px;}
+.sub{color:var(--text-dim);font-size:12px;margin-bottom:32px;}
+.empty{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty a{color:var(--blue-pale);text-decoration:none;}
+/* Chat layout (same as admin) */
+.chat-layout{display:grid;grid-template-columns:280px 1fr;gap:0;min-height:520px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg2);}
+.chat-thread-list{width:280px;min-height:520px;overflow-y:auto;border-right:1px solid var(--border);}
+.chat-thread-item{padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.2s;}
+.chat-thread-item:hover{background:rgba(29,78,216,0.05);}
+.chat-thread-item.active{background:rgba(29,78,216,0.1);}
+.chat-thread-item .thread-name{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;margin-bottom:4px;}
+.chat-thread-item .thread-meta{font-size:9px;color:var(--muted);}
+.chat-status-delivered{color:var(--green)!important;font-weight:600;}
+.chat-status-pending{color:var(--amber)!important;}
+.chat-status-cancel_requested{color:#f59e0b!important;}
+.chat-status-cancelled{color:#f87171!important;}
+.chat-status-failed{color:#f87171!important;}
+.chat-panel-wrap{display:flex;flex-direction:column;min-height:520px;}
+.chat-header-bar{padding:14px 18px;background:var(--bg3);border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);}
+.chat-messages-area{flex:1;padding:20px;overflow-y:auto;min-height:300px;}
+.chat-input-bar{padding:12px 16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.chat-input-wrap{flex:1;min-width:120px;display:flex;gap:8px;align-items:center;}
+.chat-input-field{flex:1;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:12px;}
+.chat-attach-btn{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);cursor:pointer;font-size:14px;}
+.chat-attach-btn:hover{color:var(--text);border-color:var(--blue);}
+.chat-pending-files{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:4px;}
+.chat-pending-file{padding:4px 10px;border-radius:6px;background:rgba(29,78,216,0.15);font-size:10px;display:flex;align-items:center;gap:6px;}
+.chat-pending-file .remove{color:var(--muted);cursor:pointer;}
+.chat-pending-file .remove:hover{color:var(--red,#ef4444);}
+.chat-send{padding:10px 20px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--blue),#0369a1);color:white;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-weight:700;}
+.chat-msg-attach{margin-top:8px;}
+.chat-msg-attach img{max-width:200px;max-height:200px;border-radius:8px;display:block;}
+.chat-msg-attach a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;background:rgba(29,78,216,0.15);color:var(--blue-pale);text-decoration:none;font-size:10px;margin-top:4px;}
+.chat-msg-attach a:hover{background:rgba(29,78,216,0.25);}
+.chat-send:hover{opacity:0.9;}
+.btn-cancel-order{padding:6px 12px;border-radius:6px;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.1);color:#f87171;cursor:pointer;}
+.btn-cancel-order:hover{background:rgba(239,68,68,0.2);}
+.btn-withdraw-cancel{padding:6px 12px;border-radius:6px;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.1);color:#10b981;cursor:pointer;}
+.btn-withdraw-cancel:hover{background:rgba(16,185,129,0.2);}
+.chat-msg{margin-bottom:14px;}
+.chat-msg.buyer{display:flex;justify-content:flex-end;}
+.chat-msg-bubble{padding:10px 14px;border-radius:10px;font-size:12px;max-width:85%;display:inline-block;}
+.chat-msg.buyer .chat-msg-bubble{background:rgba(29,78,216,0.2);border:1px solid rgba(59,130,246,0.3);}
+.chat-msg.admin .chat-msg-bubble,.chat-msg.system .chat-msg-bubble{background:rgba(68,80,114,0.3);border:1px solid var(--border);}
+.chat-msg-time{font-size:9px;color:var(--muted);margin-top:4px;}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="store.html">DrewShop</a>
+  <div class="nav-links" style="display:flex;align-items:center;gap:20px;">
+    <a href="store.html">Store</a>
+    <a href="vouches.html">Vouches</a>
+    <a href="orders.html">My Orders</a>
+    <a href="settings.html">Settings</a>
+    <a href="leaderboard.html">Leaderboard</a>
+    <a href="settings.html" id="navAvatarLink" style="display:none;margin-left:8px;">
+      <div class="nav-avatar"><img id="navAvatarImg" src="" alt="" style="display:none;"><div class="nav-avatar-ph" id="navAvatarPh">?</div></div>
+    </a>
+  </div>
+</nav>
+<div class="wrap">
+  <h1>My Orders</h1>
+  <p class="sub">View your purchase history and chat with support.</p>
+  <div id="emptyState" class="empty" style="display:none;">
+    <p>No orders yet.</p>
+    <p style="margin-top:12px;"><a href="store.html">Browse the store →</a></p>
+  </div>
+  <div id="chatLayout" class="chat-layout" style="display:none;">
+    <div class="chat-thread-list" id="chatThreadList"></div>
+    <div class="chat-panel-wrap">
+      <div id="chatHeader" class="chat-header-bar" style="display:flex;align-items:center;gap:12px;">
+        <button type="button" id="chatBackBtn" onclick="backFromChat()" style="display:none;padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text-dim);cursor:pointer;font-size:10px;letter-spacing:0.08em;">← Back</button>
+        <span id="chatHeaderText">Select an order</span>
+      </div>
+      <div id="chatOrderDetailsUser" class="chat-order-details" style="display:none;padding:12px 18px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;color:var(--text-dim);">
+        <div id="chatOrderDetailsUserContent" style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;"></div>
+      </div>
+      <div id="chatMessages" class="chat-messages-area"></div>
+      <div id="chatInputRow" class="chat-input-bar" style="display:none;">
+        <input type="file" id="chatFileInput" multiple accept="image/*,.pdf,.txt,.doc,.docx,.zip,.rar" style="display:none;">
+        <div class="chat-input-wrap">
+          <input type="text" class="chat-input-field" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMsg();}">
+          <button type="button" class="chat-attach-btn" onclick="document.getElementById('chatFileInput').click()" title="Attach files">📎</button>
+          <button type="button" class="btn-cancel-order" id="userCancelOrderBtn" style="display:none;" onclick="userCancelOrder()">✕ Cancel Order</button>
+          <button type="button" class="btn-withdraw-cancel" id="userWithdrawCancelBtn" style="display:none;" onclick="userWithdrawCancel()">↻ Keep Order</button>
+          <button type="button" class="chat-send" id="chatSendBtn" onclick="sendChatMsg()">Send</button>
+        </div>
+        <div id="chatPendingFiles" class="chat-pending-files"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="/static/js/api.js"></script>
+<script>
+let chatOrderId = null;
+let userOrders = [];
+
+async function initNavAvatar() {
+  try {
+    const { user } = await API.auth.me();
+    const link = document.getElementById('navAvatarLink');
+    if (user && link) {
+      link.style.display = 'inline-flex';
+      const img = document.getElementById('navAvatarImg');
+      const ph = document.getElementById('navAvatarPh');
+      if (user.profile_picture_url) {
+        img.src = user.profile_picture_url;
+        img.style.display = 'block';
+        if (ph) ph.style.display = 'none';
+      } else {
+        if (ph) { ph.style.display = 'flex'; ph.textContent = (user.username||user.email||'?').charAt(0).toUpperCase(); }
+      }
+    }
+  } catch (_) {}
+}
+async function load() {
+  try {
+    initNavAvatar();
+    const orders = await API.orders.list();
+    const empty = document.getElementById('emptyState');
+    const chatLayout = document.getElementById('chatLayout');
+    if (!orders || orders.length === 0) {
+      empty.style.display = 'block';
+      chatLayout.style.display = 'none';
+      return;
+    }
+    userOrders = orders;
+    empty.style.display = 'none';
+    chatLayout.style.display = 'grid';
+    const list = document.getElementById('chatThreadList');
+    list.innerHTML = orders.map(o => `
+      <div class="chat-thread-item" data-order="${o.id}" onclick="selectOrder('${o.id}')">
+        <div class="thread-name">${(o.item_name||'Order').replace(/"/g,'&quot;')}</div>
+        <div class="thread-meta">#${o.id.slice(-6).toUpperCase()} · <span class="chat-status-${(o.status||'pending').toLowerCase()}">${(o.status||'pending')==='cancel_requested'?'Cancel requested':(o.status||'pending')}</span> · $${Number(o.amount_paid).toFixed(2)}</div>
+      </div>
+    `).join('');
+    if (!window._chatSocket && typeof io !== 'undefined') {
+      window._chatSocket = io({ transports: ['polling', 'websocket'], reconnection: true });
+      window._chatSocket.on('new_message', () => { if (chatOrderId) loadChatMessages(); });
+    }
+    const params = new URLSearchParams(location.search);
+    const chatId = params.get('chat');
+    if (chatId && orders.find(o => o.id === chatId)) {
+      selectOrder(chatId);
+    } else {
+      document.getElementById('chatHeaderText').textContent = 'Select an order';
+      document.getElementById('chatBackBtn').style.display = 'none';
+      document.getElementById('chatOrderDetailsUser').style.display = 'none';
+      document.getElementById('chatMessages').innerHTML = '<p style="color:var(--muted);padding:20px;">Click an order to view the chat.</p>';
+      document.getElementById('chatInputRow').style.display = 'none';
+    }
+  } catch (e) {
+    document.getElementById('emptyState').innerHTML = '<p>Please <a href="store.html">sign in</a> to view your orders.</p>';
+    document.getElementById('emptyState').style.display = 'block';
+  }
+}
+
+let chatPendingFiles = [];
+function selectOrder(orderId) {
+  chatOrderId = orderId;
+  chatPendingFiles = [];
+  document.getElementById('chatFileInput').value = '';
+  document.getElementById('chatPendingFiles').innerHTML = '';
+  const o = userOrders.find(x => x.id === orderId);
+  document.querySelectorAll('.chat-thread-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.order === orderId);
+  });
+  document.getElementById('chatHeaderText').textContent = o ? `${o.item_name} — Chat` : 'Order Chat';
+  document.getElementById('chatBackBtn').style.display = 'inline-block';
+  const detailsEl = document.getElementById('chatOrderDetailsUser');
+  const detailsContent = document.getElementById('chatOrderDetailsUserContent');
+  if (o && detailsEl && detailsContent) {
+    detailsEl.style.display = 'block';
+    const dateStr = o.created_at ? new Date(o.created_at).toLocaleString() : '—';
+    const imgHtml = o.item_image_url
+      ? `<div style="width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--bg3);"><img src="${(o.item_image_url||'').replace(/"/g,'&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;"></div>`
+      : `<div style="width:56px;height:56px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 18 0"/><path d="M9 21V9"/></svg></div>`;
+    detailsContent.innerHTML = imgHtml + `
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;flex:1;min-width:0;">
+        <div><span style="color:var(--muted);">Amount</span><div style="color:var(--cyan);font-weight:600;">$${Number(o.amount_paid).toFixed(2)}</div></div>
+        <div><span style="color:var(--muted);">Payment</span><div>${o.payment_method || '—'}</div></div>
+        <div><span style="color:var(--muted);">Status</span><div><span class="chat-status-${(o.status||'').toLowerCase()}">${o.status||'—'}</span></div></div>
+        <div><span style="color:var(--muted);">Date</span><div>${dateStr}</div></div>
+      </div>
+    `;
+  } else if (detailsEl) detailsEl.style.display = 'none';
+  document.getElementById('chatInput').value = '';
+  const cancelBtn = document.getElementById('userCancelOrderBtn');
+  const withdrawBtn = document.getElementById('userWithdrawCancelBtn');
+  if (cancelBtn) {
+    const canRequest = o && o.status === 'pending' && o.created_at;
+    if (canRequest) {
+      const created = new Date(o.created_at).getTime();
+      const minsAgo = (Date.now() - created) / 60000;
+      cancelBtn.style.display = minsAgo <= 30 ? 'inline-block' : 'none';
+    } else cancelBtn.style.display = 'none';
+  }
+  if (withdrawBtn) withdrawBtn.style.display = (o && o.status === 'cancel_requested') ? 'inline-block' : 'none';
+  document.getElementById('chatInputRow').style.display = 'flex';
+  if (window._chatSocket) window._chatSocket.emit('join_order', { order_id: orderId });
+  loadChatMessages();
+  history.replaceState({}, '', 'orders.html?chat=' + orderId);
+}
+
+function backFromChat() {
+  chatOrderId = null;
+  document.getElementById('chatHeaderText').textContent = 'Select an order';
+  document.getElementById('chatBackBtn').style.display = 'none';
+  document.getElementById('chatOrderDetailsUser').style.display = 'none';
+  document.getElementById('chatMessages').innerHTML = '<p style="color:var(--muted);padding:20px;">Click an order to view the chat.</p>';
+  document.getElementById('chatInputRow').style.display = 'none';
+  document.querySelectorAll('.chat-thread-item').forEach(el => el.classList.remove('active'));
+  history.replaceState({}, '', 'orders.html');
+}
+
+function renderMsgAttachments(attachments) {
+  if (!attachments || !attachments.length) return '';
+  const imgExt = /\.(jpg|jpeg|png|gif|webp)$/i;
+  return attachments.map(a => {
+    const url = a.url || '';
+    const fn = (a.filename || '').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    if (imgExt.test(fn)) return `<div class="chat-msg-attach"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${fn}"></a></div>`;
+    return `<div class="chat-msg-attach"><a href="${url}" target="_blank" rel="noopener">📎 ${fn}</a></div>`;
+  }).join('');
+}
+async function loadChatMessages() {
+  if (!chatOrderId) return;
+  try {
+    const msgs = await API.messages.list(chatOrderId);
+    const o = userOrders.find(x => x.id === chatOrderId);
+    const buyerAvatar = o ? o.user_avatar_url : null;
+    const el = document.getElementById('chatMessages');
+    el.innerHTML = msgs.map(m => {
+      const isBuyer = m.sender_role === 'buyer';
+      const content = (m.content||'').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+      const attachments = renderMsgAttachments(m.attachments);
+      const avatarUrl = isBuyer ? (m.sender_avatar_url||buyerAvatar) : null;
+      const avatarBox = avatarUrl
+        ? `<div style="width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;background:rgba(29,78,216,0.2);"><img src="${(avatarUrl||'').replace(/"/g,'&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;"></div>`
+        : (m.sender_role==='admin' ? `<div style="width:32px;height:32px;border-radius:50%;background:rgba(68,80,114,0.4);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;">A</div>` : '');
+      return `<div class="chat-msg ${isBuyer ? 'buyer' : m.sender_role}">
+        <div style="display:flex;gap:10px;align-items:flex-start;${isBuyer?'flex-direction:row-reverse':''}">
+          ${avatarBox}
+          <div><div class="chat-msg-bubble">${content || '(attachment)'}</div>${attachments}<div class="chat-msg-time">${new Date(m.created_at).toLocaleString()}</div></div>
+        </div>
+      </div>`;
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  } catch (e) {
+    document.getElementById('chatMessages').innerHTML = '<p style="color:var(--muted);padding:20px;">Failed to load messages.</p>';
+  }
+}
+
+function renderPendingFiles() {
+  const el = document.getElementById('chatPendingFiles');
+  if (!el) return;
+  el.innerHTML = chatPendingFiles.map((f, i) => `<span class="chat-pending-file">${f.name.slice(0,24)}${f.name.length>24?'…':''} <span class="remove" onclick="chatPendingFiles.splice(${i},1);renderPendingFiles()">×</span></span>`).join('');
+}
+document.getElementById('chatFileInput').addEventListener('change', function() {
+  chatPendingFiles = chatPendingFiles.concat(Array.from(this.files || []));
+  this.value = '';
+  renderPendingFiles();
+});
+document.getElementById('chatInput')?.addEventListener('paste', function(e) {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      e.preventDefault();
+      const file = item.getAsFile();
+      if (file) {
+        chatPendingFiles.push(file);
+        renderPendingFiles();
+      }
+      break;
+    }
+  }
+});
+async function userCancelOrder() {
+  if (!chatOrderId) return;
+  if (!confirm('Request to cancel this order? Admin will review your request.')) return;
+  try {
+    await API.orders.requestCancel(chatOrderId);
+    const o = userOrders.find(x => x.id === chatOrderId);
+    if (o) o.status = 'cancel_requested';
+    document.getElementById('userCancelOrderBtn').style.display = 'none';
+    document.getElementById('userWithdrawCancelBtn').style.display = 'inline-block';
+    load();
+    alert('Cancel request sent. Admin will review shortly.');
+  } catch (e) {
+    alert(e.message || 'Failed to request cancel');
+  }
+}
+async function userWithdrawCancel() {
+  if (!chatOrderId) return;
+  if (!confirm('Keep this order? Your cancel request will be withdrawn.')) return;
+  try {
+    await API.orders.withdrawCancel(chatOrderId);
+    const o = userOrders.find(x => x.id === chatOrderId);
+    if (o) o.status = 'pending';
+    document.getElementById('userWithdrawCancelBtn').style.display = 'none';
+    const created = o && o.created_at ? new Date(o.created_at).getTime() : 0;
+    const minsAgo = (Date.now() - created) / 60000;
+    document.getElementById('userCancelOrderBtn').style.display = minsAgo <= 30 ? 'inline-block' : 'none';
+    load();
+  } catch (e) {
+    alert(e.message || 'Failed to withdraw');
+  }
+}
+async function sendChatMsg() {
+  if (!chatOrderId) {
+    alert('Please select an order first.');
+    return;
+  }
+  const input = document.getElementById('chatInput');
+  const content = (input && input.value || '').trim();
+  if (!content && !chatPendingFiles.length) return;
+  const btn = document.getElementById('chatSendBtn');
+  if (btn) btn.disabled = true;
+  try {
+    if (chatPendingFiles.length) {
+      await API.messages.sendWithFiles(chatOrderId, content, chatPendingFiles);
+      chatPendingFiles = [];
+      document.getElementById('chatPendingFiles').innerHTML = '';
+    } else {
+      await API.messages.send(chatOrderId, content);
+    }
+    input.value = '';
+    await loadChatMessages();
+  } catch (e) {
+    const msg = e.message || 'Failed to send';
+    if (msg.includes('Login') || msg.includes('401')) {
+      window.location.href = 'store.html?redirect=' + encodeURIComponent('orders.html?chat=' + chatOrderId);
+    } else {
+      alert(msg);
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+load();
+</script>
+</body>
+</html>

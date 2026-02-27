@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DrewShop — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:       #03060f;
+  --bg2:      #060d1a;
+  --bg3:      #0b1424;
+  --bg4:      #0f1c30;
+  --navy:     #0f2855;
+  --blue:     #1d4ed8;
+  --blue-mid: #2563eb;
+  --blue-light:#3b82f6;
+  --blue-pale:#93c5fd;
+  --cyan:     #38bdf8;
+  --glow:     rgba(29,78,216,0.35);
+  --text:     #e8f0ff;
+  --text-dim: #94a3c4;
+  --muted:    #445072;
+  --border:   rgba(29,78,216,0.2);
+  --border-hi:rgba(59,130,246,0.4);
+  --card:     rgba(9,20,40,0.9);
+  --red:      #ef4444;
+  --red-bg:   rgba(239,68,68,0.12);
+  --red-bdr:  rgba(239,68,68,0.3);
+  --green:    #10b981;
+  --green-bg: rgba(16,185,129,0.12);
+  --green-bdr:rgba(16,185,129,0.3);
+  --amber:    #f59e0b;
+  --amber-bg: rgba(245,158,11,0.12);
+  --amber-bdr:rgba(245,158,11,0.3);
+  --sidebar-w:240px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'IBM Plex Mono',monospace;
+  min-height:100vh;display:flex;overflow-x:hidden;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:50;
+}
+.sidebar-logo{
+  padding:24px 24px 20px;
+  border-bottom:1px solid var(--border);
+}
+.logo-text{
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:800;
+  letter-spacing:0.18em;text-transform:uppercase;
+  background:linear-gradient(90deg,var(--blue-pale),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:block;
+}
+.logo-sub{font-size:9px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-top:3px;}
+
+.sidebar-nav{padding:16px 0;flex:1;}
+.nav-section-label{
+  padding:10px 24px 6px;font-size:8px;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--muted);
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 24px;font-size:10px;letter-spacing:0.06em;
+  color:var(--muted);cursor:pointer;transition:all 0.18s;
+  border:none;background:transparent;width:100%;text-align:left;
+  font-family:'IBM Plex Mono',monospace;border-left:2px solid transparent;
+}
+.nav-item:hover{color:var(--text-dim);background:rgba(29,78,216,0.05);}
+.nav-item.active{color:var(--blue-pale);background:rgba(29,78,216,0.1);border-left-color:var(--blue-mid);}
+.nav-item svg{opacity:0.7;flex-shrink:0;}
+.nav-item.active svg{opacity:1;}
+
+.nav-badge{
+  margin-left:auto;padding:2px 7px;border-radius:10px;
+  background:rgba(29,78,216,0.2);color:var(--blue-pale);
+  font-size:9px;font-weight:700;font-family:'Syne',sans-serif;
+}
+
+.sidebar-foot{
+  padding:16px 24px;border-top:1px solid var(--border);
+}
+.store-link{
+  display:flex;align-items:center;gap:8px;
+  font-size:10px;letter-spacing:0.06em;color:var(--muted);
+  text-decoration:none;transition:color 0.2s;
+}
+.store-link:hover{color:var(--text-dim);}
+
+/* MAIN */
+.main{
+  margin-left:var(--sidebar-w);flex:1;
+  display:flex;flex-direction:column;min-height:100vh;
+}
+
+.topbar{
+  height:58px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 36px;border-bottom:1px solid var(--border);
+  background:rgba(3,6,15,0.8);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:40;
+}
+.topbar-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.05em;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+
+.btn-sm{
+  padding:7px 16px;border-radius:7px;font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),#0369a1);
+  border:none;color:white;box-shadow:0 0 20px var(--glow);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 0 35px var(--glow);}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-dim);}
+.btn-ghost:hover{color:var(--text);border-color:var(--blue-light);}
+.btn-danger{background:var(--red-bg);border:1px solid var(--red-bdr);color:#f87171;}
+.btn-danger:hover{background:rgba(239,68,68,0.2);}
+
+.content{padding:32px 36px;flex:1;}
+
+/* PAGE VIEWS */
+.page{display:none;}
+.page.active{display:block;}
+
+/* STAT CARDS */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px;}
+.stat-card{
+  padding:22px 24px;border-radius:12px;
+  background:var(--bg2);border:1px solid var(--border);
+}
+.stat-card-label{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.stat-card-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--blue-pale);margin-bottom:4px;}
+.stat-card-sub{font-size:9px;color:var(--green);}
+.stat-card-sub.down{color:var(--red);}
+
+/* SECTION HEAD */
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;
+}
+.sec-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;}
+
+/* TABLE */
+.table-wrap{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;margin-bottom:28px;
+}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{
+  padding:12px 18px;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--muted);border-bottom:1px solid var(--border);text-align:left;
+  background:var(--bg3);white-space:nowrap;
+}
+.tbl td{
+  padding:14px 18px;font-size:11px;
+  border-bottom:1px solid rgba(29,78,216,0.08);
+  vertical-align:middle;
+}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(29,78,216,0.04);}
+
+.tbl-img{
+  width:40px;height:40px;border-radius:6px;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;flex-shrink:0;
+}
+.tbl-img img{width:100%;height:100%;object-fit:cover;}
+.tbl-img-ph{width:100%;height:100%;background:linear-gradient(135deg,var(--navy),var(--bg3));display:flex;align-items:center;justify-content:center;}
+
+.item-row-info{display:flex;align-items:center;gap:12px;}
+.item-row-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:2px;}
+.item-row-sub{font-size:9px;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;}
+
+.pill{
+  display:inline-flex;padding:3px 9px;border-radius:4px;
+  font-size:8px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;
+  font-family:'Syne',sans-serif;white-space:nowrap;
+}
+.pill-legendary{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);}
+.pill-rare{background:rgba(29,78,216,0.2);color:var(--blue-pale);border:1px solid var(--border);}
+.pill-uncommon{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);}
+.pill-common{background:rgba(68,80,114,0.2);color:var(--muted);border:1px solid rgba(68,80,114,0.3);}
+.pill-active{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bdr);}
+.pill-draft{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bdr);}
+.pill-sold{background:var(--red-bg);color:#f87171;border:1px solid var(--red-bdr);}
+.pill-limited{background:var(--red-bg);color:#f87171;border:1px solid var(--red-bdr);}
+
+/* CHAT LAYOUT */
+.chat-layout{display:grid;grid-template-columns:280px 1fr;gap:0;min-height:520px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg2);}
+.chat-thread-list{width:280px;min-height:520px;overflow-y:auto;border-right:1px solid var(--border);}
+.chat-thread-list > div[data-order]{padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.2s;}
+.chat-thread-list > div[data-order]:hover{background:rgba(29,78,216,0.05);}
+.chat-panel-wrap{display:flex;flex-direction:column;min-height:520px;}
+.chat-header-bar{padding:14px 18px;background:var(--bg3);border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);}
+.chat-messages-area{flex:1;padding:20px;overflow-y:auto;min-height:300px;}
+.chat-input-bar{padding:12px 16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.chat-input-wrap{flex:1;min-width:120px;display:flex;gap:8px;align-items:center;}
+.chat-input-field{flex:1;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:12px;}
+.chat-attach-btn{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);cursor:pointer;font-size:14px;}
+.chat-attach-btn:hover{color:var(--text);border-color:var(--blue-light);}
+.chat-pending-files{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:4px;}
+.chat-pending-file{padding:4px 10px;border-radius:6px;background:rgba(29,78,216,0.15);font-size:10px;display:flex;align-items:center;gap:6px;}
+.chat-pending-file .remove{color:var(--muted);cursor:pointer;}
+.chat-pending-file .remove:hover{color:#f87171;}
+.chat-msg-attach{margin-top:8px;}
+.chat-msg-attach img{max-width:200px;max-height:200px;border-radius:8px;display:block;}
+.chat-msg-attach a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;background:rgba(29,78,216,0.15);color:var(--blue-pale);text-decoration:none;font-size:10px;margin-top:4px;}
+.chat-msg-attach a:hover{background:rgba(29,78,216,0.25);}
+
+.action-btns{display:flex;gap:6px;}
+.icon-btn{
+  width:30px;height:30px;border-radius:6px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.18s;border:1px solid var(--border);
+  background:transparent;color:var(--text-dim);
+}
+.icon-btn:hover{color:var(--text);}
+.icon-btn.edit:hover{border-color:var(--blue-light);background:rgba(29,78,216,0.1);color:var(--blue-light);}
+.icon-btn.del:hover{border-color:var(--red-bdr);background:var(--red-bg);color:#f87171;}
+
+/* TOGGLE */
+.toggle{
+  width:36px;height:20px;border-radius:10px;
+  background:var(--bg4);border:1px solid var(--border);
+  position:relative;cursor:pointer;transition:all 0.2s;flex-shrink:0;
+}
+.toggle.on{background:var(--blue-mid);border-color:var(--blue-mid);}
+.toggle::after{
+  content:'';position:absolute;
+  width:14px;height:14px;border-radius:50%;
+  background:white;top:2px;left:2px;transition:left 0.2s;
+}
+.toggle.on::after{left:18px;}
+
+/* ── LISTING FORM ── */
+.form-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(3,6,15,0.88);backdrop-filter:blur(12px);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:40px 20px;overflow-y:auto;
+  opacity:0;pointer-events:none;transition:opacity 0.3s;
+}
+.form-overlay.open{opacity:1;pointer-events:all;}
+
+.form-panel{
+  background:var(--bg2);border:1px solid var(--border-hi);
+  border-radius:18px;width:100%;max-width:680px;
+  padding:40px;position:relative;
+  transform:translateY(12px);transition:transform 0.3s;
+  box-shadow:0 48px 120px rgba(0,0,0,0.6);
+}
+.form-overlay.open .form-panel{transform:translateY(0);}
+
+.form-title{
+  font-family:'Syne',sans-serif;font-size:18px;font-weight:800;
+  margin-bottom:6px;
+}
+.form-sub{font-size:11px;color:var(--muted);margin-bottom:32px;}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row.full{grid-template-columns:1fr;}
+
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);}
+.field input,.field select,.field textarea{
+  padding:11px 14px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);
+  font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;
+  transition:border-color 0.2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue-mid);}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted);}
+.field select option{background:var(--bg3);}
+.field textarea{resize:vertical;min-height:90px;}
+
+/* Image upload zone */
+.img-upload{
+  border:2px dashed var(--border);border-radius:10px;
+  padding:32px;text-align:center;cursor:pointer;
+  transition:all 0.2s;position:relative;overflow:hidden;
+}
+.img-upload:hover{border-color:var(--blue-mid);background:rgba(29,78,216,0.04);}
+.img-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
+.img-upload-icon{margin-bottom:10px;color:var(--muted);}
+.img-upload-text{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.img-upload-sub{font-size:9px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;}
+.img-preview{
+  width:100%;height:160px;object-fit:cover;border-radius:8px;
+  display:none;
+}
+
+/* Checkbox options */
+.check-row{display:flex;gap:20px;flex-wrap:wrap;}
+.check-item{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.check-item input{width:15px;height:15px;accent-color:var(--blue-mid);cursor:pointer;}
+.check-item span{font-size:11px;color:var(--text-dim);}
+
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:28px;padding-top:24px;border-top:1px solid var(--border);}
+
+.form-close{
+  position:absolute;top:18px;right:18px;
+  width:32px;height:32px;border-radius:7px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.form-close:hover{color:var(--text);}
+
+/* CATEGORY MANAGER */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:24px;}
+.cat-card{
+  padding:20px;border-radius:12px;
+  background:var(--bg2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;
+}
+.cat-card-left{display:flex;align-items:center;gap:12px;}
+.cat-icon{
+  width:38px;height:38px;border-radius:8px;
+  background:rgba(29,78,216,0.12);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--blue-pale);
+}
+.cat-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px;}
+.cat-count{font-size:9px;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;}
+.cat-actions{display:flex;align-items:center;gap:8px;}
+
+/* ADD CAT CARD */
+.cat-add{
+  padding:20px;border-radius:12px;
+  border:2px dashed var(--border);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  cursor:pointer;transition:all 0.2s;color:var(--muted);font-size:11px;
+  background:transparent;
+}
+.cat-add:hover{border-color:var(--blue-mid);color:var(--text-dim);background:rgba(29,78,216,0.04);}
+
+/* ORDERS */
+.order-status-active{color:var(--green);}
+.order-status-pending{color:var(--amber);}
+.order-status-delivered{color:var(--green);font-weight:600;}
+.order-status-cancel_requested{color:var(--amber);}
+.order-status-cancelled{color:#f87171;}
+.order-status-failed{color:#f87171;}
+.chat-status-delivered{color:var(--green)!important;font-weight:600;}
+.chat-status-cancel_requested{color:var(--amber)!important;}
+.chat-status-cancelled{color:#f87171!important;}
+.chat-status-pending{color:var(--amber)!important;}
+.chat-status-failed{color:#f87171!important;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--bg2);border:1px solid var(--border-hi);
+  border-radius:10px;padding:12px 20px;font-size:11px;color:var(--text);
+  z-index:9999;opacity:0;transition:all 0.3s;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);white-space:nowrap;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast-icon{width:8px;height:8px;border-radius:50%;background:var(--blue-light);}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-text">DrewShop</span>
+    <span class="logo-sub">Admin Panel</span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <div class="nav-section-label">Store</div>
+    <button class="nav-item" data-page="games" onclick="showPage('games',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Games
+    </button>
+    <button class="nav-item" data-page="listings" onclick="showPage('listings',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 18 0"/><path d="M9 21V9"/></svg>
+      Listings
+      <span class="nav-badge" id="listingsBadge">0</span>
+    </button>
+    <button class="nav-item" data-page="categories" onclick="showPage('categories',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Categories
+    </button>
+    <button class="nav-item" data-page="orders" onclick="showPage('orders',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Orders
+      <span class="nav-badge" id="ordersBadge">0</span>
+    </button>
+    <button class="nav-item" data-page="vouches" onclick="showPage('vouches',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>
+      Vouches
+    </button>
+    <button class="nav-item" data-page="giftcodes" onclick="showPage('giftcodes',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8"/><path d="M16.5 8a2.5 2.5 0 0 0 0-5A4.8 8 0 0 0 12 8"/></svg>
+      Gift Codes
+    </button>
+    <button class="nav-item" data-page="chat" onclick="showPage('chat',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Chat Inbox
+      <span class="nav-badge" id="chatBadge">0</span>
+    </button>
+    <div class="nav-section-label">Settings</div>
+    <button class="nav-item" data-page="settings" onclick="showPage('settings',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a2 2 0 0 0-1.41-.59H6.34a2 2 0 0 0-1.41.59L2.34 7.52a2 2 0 0 0 0 2.83l2.59 2.59a2 2 0 0 0 2.83 0L10 10.66"/></svg>
+      Store Settings
+    </button>
+  </div>
+  <div class="sidebar-foot">
+    <a class="store-link" href="store.html" target="_blank">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      View Live Store
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="topbar-title" id="topbarTitle">Dashboard</span>
+    <div class="topbar-right">
+      <button class="btn-sm btn-ghost" onclick="showPage('listings',document.querySelector('.nav-item:nth-child(4)'))">All Listings</button>
+      <button class="btn-sm btn-primary" onclick="openForm()">+ New Listing</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ DASHBOARD PAGE ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-card-label">Total Revenue</div>
+          <div class="stat-card-num" id="statRevenue">$0</div>
+          <div class="stat-card-sub">Delivered orders only</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Orders</div>
+          <div class="stat-card-num" id="statOrders">0</div>
+          <div class="stat-card-sub">All time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Active Listings</div>
+          <div class="stat-card-num" id="statListings">0</div>
+          <div class="stat-card-sub">Visible in store</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Pending Orders</div>
+          <div class="stat-card-num" id="statPending">0</div>
+          <div class="stat-card-sub down">Needs review</div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="sec-head">
+        <span class="sec-title">Recent Orders</span>
+        <button class="btn-sm btn-ghost" onclick="showPage('orders',null)">See All</button>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>Order ID</th><th>Item</th><th>Buyer</th><th>Amount</th><th>Status</th><th>Date</th>
+          </tr></thead>
+          <tbody id="dashboardOrdersBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Top Items -->
+      <div class="sec-head">
+        <span class="sec-title">Top Selling Items</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Item</th><th>Game</th><th>Units Sold</th><th>Revenue</th><th>Stock</th></tr></thead>
+          <tbody id="topItemsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ LISTINGS PAGE ══ -->
+    <div class="page" id="page-listings">
+      <div class="sec-head" style="margin-bottom:20px;">
+        <span class="sec-title">All Listings</span>
+        <button class="btn-sm btn-primary" onclick="openForm()">+ New Listing</button>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="listingsTable">
+          <thead><tr>
+            <th>Item</th><th>Game</th><th>Category</th><th>Rarity</th><th>Price</th><th>Stock</th><th>Status</th><th>Visible</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="listingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ CATEGORIES PAGE ══ -->
+    <div class="page" id="page-categories">
+      <div class="sec-head">
+        <span class="sec-title">Categories</span>
+        <button class="btn-sm btn-primary" onclick="openCatForm()">+ New Category</button>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+
+      <!-- NEW CATEGORY MINI FORM -->
+      <div id="catForm" style="display:none;background:var(--bg2);border:1px solid var(--border-hi);border-radius:12px;padding:24px;max-width:420px;">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px;">New Category</div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>Category Name</label>
+          <input id="newCatName" type="text" placeholder="e.g. Pets & Companions">
+        </div>
+        <div class="field" style="margin-bottom:20px;">
+          <label>Game</label>
+          <select id="newCatGame">
+            <option value="All Games">All Games</option>
+            <option value="Steal a Brainrot">Steal a Brainrot</option>
+            <option value="Donut SMP">Donut SMP</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-sm btn-primary" onclick="addCategory()">Add Category</button>
+          <button class="btn-sm btn-ghost" onclick="document.getElementById('catForm').style.display='none'">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ORDERS PAGE ══ -->
+    <div class="page" id="page-orders">
+      <div class="sec-head">
+        <span class="sec-title">All Orders</span>
+        <span style="font-size:10px;color:var(--muted);" id="ordersTotalLabel">0 total orders</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Order ID</th><th>Item</th><th>Buyer</th><th>Game</th><th>Amount</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ GAMES PAGE ══ -->
+    <div class="page" id="page-games">
+      <div class="sec-head">
+        <span class="sec-title">Games Manager</span>
+        <button class="btn-sm btn-primary" onclick="openGameForm()">+ New Game</button>
+      </div>
+      <div class="table-wrap">
+        <div class="gm-body" id="gamesList" style="padding:20px;display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+
+    <!-- ══ VOUCHES PAGE ══ -->
+    <div class="page" id="page-vouches">
+      <div class="sec-head">
+        <span class="sec-title">Post Vouch</span>
+        <button class="btn-sm btn-primary" onclick="document.getElementById('vouchForm').style.display='block'">+ New Vouch</button>
+      </div>
+      <div id="vouchForm" style="display:none;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:500px;margin-bottom:24px;">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px;">New Vouch</div>
+        <div class="field" style="margin-bottom:14px;"><label>Buyer Username</label><input type="text" id="vouchBuyer" placeholder="Buyer username"></div>
+        <div class="field" style="margin-bottom:14px;"><label>Item Name</label><input type="text" id="vouchItem" placeholder="Item purchased"></div>
+        <div class="field" style="margin-bottom:14px;"><label>Screenshot (PNG/JPG)</label><input type="file" id="vouchFile" accept="image/png,image/jpeg,image/webp"></div>
+        <div style="display:flex;gap:10px;"><button class="btn-sm btn-primary" onclick="submitVouch()">Post Vouch</button><button class="btn-sm btn-ghost" onclick="document.getElementById('vouchForm').style.display='none'">Cancel</button></div>
+      </div>
+      <div class="vouch-grid" id="adminVouchGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;"></div>
+    </div>
+
+    <!-- ══ GIFT CODES PAGE ══ -->
+    <div class="page" id="page-giftcodes">
+      <div class="sec-head" style="margin-bottom:20px;">
+        <span class="sec-title">Gift Codes</span>
+        <button class="btn-sm btn-primary" onclick="openGiftCodeForm()">+ Generate Codes</button>
+      </div>
+      <div id="giftCodeForm" style="display:none;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:420px;margin-bottom:24px;">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px;">Generate Gift Codes</div>
+        <div class="field" style="margin-bottom:14px;"><label>Amount per code ($)</label><input type="number" id="gcAmount" min="0.01" step="0.01" placeholder="10" value="10"></div>
+        <div class="field" style="margin-bottom:14px;"><label>Number of codes</label><input type="number" id="gcCount" min="1" max="50" placeholder="5" value="5"></div>
+        <div style="display:flex;gap:10px;"><button class="btn-sm btn-primary" onclick="generateGiftCodes()">Generate</button><button class="btn-sm btn-ghost" onclick="document.getElementById('giftCodeForm').style.display='none'">Cancel</button></div>
+      </div>
+      <div id="giftCodeResult" style="display:none;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:24px;">
+        <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:12px;color:var(--green);">Codes generated — copy and share:</div>
+        <div id="giftCodeList" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);word-break:break-all;max-height:200px;overflow-y:auto;"></div>
+        <button class="btn-sm btn-ghost" style="margin-top:12px;" onclick="copyGiftCodes()">Copy All</button>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Code</th><th>Amount</th><th>Status</th><th>Redeemed By</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="giftCodesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ CHAT PAGE ══ -->
+    <div class="page" id="page-chat">
+      <div class="sec-head"><span class="sec-title">Chat Inbox</span></div>
+      <div class="chat-layout">
+        <div class="chat-thread-list" id="chatThreadList"></div>
+        <div class="chat-panel-wrap">
+          <div id="chatHeader" class="chat-header-bar">Select an order</div>
+          <div id="chatOrderDetails" class="chat-order-details" style="display:none;padding:12px 18px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;color:var(--text-dim);">
+            <div id="chatOrderDetailsContent" style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;"></div>
+          </div>
+          <div id="chatMessages" class="chat-messages-area"></div>
+          <div id="chatInputRow" class="chat-input-bar" style="display:none;">
+            <input type="file" id="chatFileInput" multiple accept="image/*,.pdf,.txt,.doc,.docx,.zip,.rar" style="display:none;">
+            <div class="chat-input-wrap">
+              <input type="text" id="chatInput" placeholder="Type message..." class="chat-input-field" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMsg();}">
+              <button type="button" class="chat-attach-btn" onclick="document.getElementById('chatFileInput').click()" title="Attach files">📎</button>
+              <button class="btn-sm btn-ghost" onclick="markDelivered()">✓ Mark Delivered</button>
+              <button type="button" id="chatPostVouchBtn" class="btn-sm btn-ghost" title="Post vouch for this order">★ Post Vouch</button>
+              <button class="btn-sm btn-danger" id="chatCancelOrderBtn" onclick="cancelOrderFromChat()" style="display:none;">✕ Cancel Order</button>
+              <button class="btn-sm btn-primary" id="chatApproveCancelBtn" onclick="approveCancelFromChat()" style="display:none;">✓ Approve Cancel</button>
+              <button class="btn-sm btn-ghost" id="chatRejectCancelBtn" onclick="rejectCancelFromChat()" style="display:none;">✕ Reject Cancel</button>
+              <button class="btn-sm btn-ghost" id="chatReopenBtn" onclick="reopenOrderFromChat()" style="display:none;">↻ Reopen</button>
+              <button class="btn-sm btn-primary" onclick="sendChatMsg()">Send</button>
+            </div>
+            <div id="chatPendingFiles" class="chat-pending-files"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS PAGE ══ -->
+    <div class="page" id="page-settings">
+      <div style="max-width:560px;">
+        <div class="sec-head"><span class="sec-title">Store Settings</span></div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;">
+          <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;">Store Name</div>
+              <div style="font-size:10px;color:var(--muted);">Displayed in browser tab and header</div>
+            </div>
+            <div style="font-size:11px;color:var(--text-dim);">DrewShop</div>
+          </div>
+          <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;">Store Offline</div>
+              <div style="font-size:10px;color:var(--muted);">Show sleeping bear page. Buyers can still access My Orders & chat.</div>
+            </div>
+            <div class="toggle" id="storeOfflineToggle" onclick="toggleStoreOffline(this)"></div>
+          </div>
+          <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;">Maintenance Mode</div>
+              <div style="font-size:10px;color:var(--muted);">Show maintenance page to customers</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div style="padding:20px 24px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;">Featured Timer</div>
+              <div style="font-size:10px;color:var(--muted);">Show countdown on featured drop</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:14px;"><label>Discord Webhook URL (order notifications)</label><input type="text" placeholder="https://discord.com/api/webhooks/..."></div>
+        <div class="field" style="margin-bottom:20px;"><label>Stripe Public Key</label><input type="text" placeholder="pk_live_..."></div>
+        <button class="btn-sm btn-primary" onclick="showToast('Settings saved!')">Save Settings</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Chat Vouch Modal (body-level for proper overlay) -->
+<div id="chatVouchOverlay" class="form-overlay" style="display:none;" onclick="if(event.target===this)closeChatVouchModal()">
+  <div class="form-panel" onclick="event.stopPropagation()">
+    <button type="button" class="form-close" onclick="closeChatVouchModal()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="form-title">Post Vouch</div>
+    <div class="form-sub">Create a vouch for this order. Pre-filled from order details.</div>
+    <div class="field" style="margin-bottom:14px;"><label>Buyer Username</label><input type="text" id="chatVouchBuyer" placeholder="Buyer username"></div>
+    <div class="field" style="margin-bottom:14px;"><label>Item Name</label><input type="text" id="chatVouchItem" placeholder="Item purchased"></div>
+    <div class="field" style="margin-bottom:14px;"><label>Screenshot (PNG/JPG)</label><input type="file" id="chatVouchFile" accept="image/png,image/jpeg,image/jpg,image/webp"></div>
+    <div style="display:flex;gap:10px;"><button type="button" class="btn-sm btn-primary" onclick="submitChatVouch()">Post Vouch</button><button type="button" class="btn-sm btn-ghost" onclick="closeChatVouchModal()">Cancel</button></div>
+  </div>
+</div>
+
+<!-- ══ LISTING FORM MODAL ══ -->
+<div class="form-overlay" id="formOverlay" onclick="closeFormOutside(event)">
+  <div class="form-panel">
+    <button class="form-close" onclick="closeForm()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="form-title" id="formTitle">New Listing</div>
+    <div class="form-sub">Fill in the details below to add a new item to your store.</div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Item Name *</label>
+        <input id="f-name" type="text" placeholder="e.g. Omega Brainrot Skin">
+      </div>
+      <div class="field">
+        <label>Game *</label>
+        <select id="f-game"></select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Category *</label>
+        <select id="f-cat">
+          <option>Skins / Cosmetics</option>
+          <option>Titles & Badges</option>
+          <option>Bundles</option>
+          <option>Game Passes</option>
+          <option>VIP / Ranks</option>
+          <option>Limited / Seasonal</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Rarity *</label>
+        <select id="f-rarity">
+          <option>Common</option>
+          <option>Uncommon</option>
+          <option selected>Rare</option>
+          <option>Legendary</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Price ($) *</label>
+        <input id="f-price" type="number" step="0.01" placeholder="9.99">
+      </div>
+      <div class="field">
+        <label>Original Price (before sale)</label>
+        <input id="f-orig" type="number" step="0.01" placeholder="Leave blank if no sale">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Stock Count (blank = unlimited)</label>
+        <input id="f-stock" type="number" placeholder="Leave blank for unlimited">
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="active">Active (visible in store)</option>
+          <option value="draft">Draft (hidden from store)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row full">
+      <div class="field">
+        <label>Description</label>
+        <textarea id="f-desc" placeholder="Describe what the buyer gets, how it's delivered, any special notes..."></textarea>
+      </div>
+    </div>
+
+    <div class="form-row full">
+      <div class="field">
+        <label>Item Image (PNG or JPG)</label>
+        <div class="img-upload" id="imgUploadZone">
+          <input type="file" accept="image/png,image/jpeg,image/webp" id="imgFileInput" onchange="handleImgUpload(this)">
+          <img class="img-preview" id="imgPreview">
+          <div id="imgUploadInner">
+            <div class="img-upload-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 18 0"/><path d="M9 21V9"/></svg>
+            </div>
+            <div class="img-upload-text">Drop your image here or click to browse</div>
+            <div class="img-upload-sub">PNG, JPG, WEBP · Max 5MB</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row full">
+      <div class="field">
+        <label>Options</label>
+        <div class="check-row">
+          <label class="check-item"><input type="checkbox" id="f-limited"><span>Mark as Limited</span></label>
+          <label class="check-item"><input type="checkbox" id="f-featured"><span>Set as Featured Drop</span></label>
+          <label class="check-item"><input type="checkbox" id="f-visible" checked><span>Visible in Store</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-sm btn-ghost" onclick="closeForm()">Cancel</button>
+      <button class="btn-sm btn-primary" onclick="submitListing()">Save Listing</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME FORM MODAL -->
+<div class="form-overlay" id="gameFormOverlay" onclick="if(event.target===this)closeGameForm()">
+  <div class="form-panel" style="max-width:420px;">
+    <button class="form-close" onclick="closeGameForm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="form-title" id="gameFormTitle">New Game</div>
+    <div class="field" style="margin-bottom:14px;"><label>Game Name</label><input type="text" id="gameName" placeholder="Steal a Brainrot"></div>
+    <div class="field" style="margin-bottom:14px;"><label>Icon</label>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div id="gameIconPreview" style="width:48px;height:48px;border-radius:10px;overflow:hidden;background:var(--bg3);border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+          <span style="font-size:20px;color:var(--muted);">?</span>
+        </div>
+        <div>
+          <input type="file" id="gameIconInput" accept="image/png,image/jpeg,image/webp" style="font-size:10px;">
+          <button type="button" class="btn-sm btn-ghost" style="margin-top:6px;" onclick="clearGameIcon()">Remove icon</button>
+        </div>
+      </div>
+      <small style="color:var(--muted);font-size:9px;">PNG, JPG, or WebP. Falls back to accent color if no icon.</small>
+    </div>
+    <div class="field" style="margin-bottom:14px;"><label>Accent Color</label><input type="color" id="gameColor" value="#1d4ed8" style="width:100%;height:40px;padding:4px;cursor:pointer;"></div>
+    <div class="field" style="margin-bottom:14px;"><label>Visible</label><div class="toggle on" id="gameVisible" onclick="this.classList.toggle('on')"></div></div>
+    <div style="display:flex;gap:10px;margin-top:20px;"><button class="btn-sm btn-primary" onclick="submitGame()">Save</button><button class="btn-sm btn-ghost" onclick="closeGameForm()">Cancel</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon"></span><span id="toastMsg"></span></div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="/static/js/api.js"></script>
+<script>
+// ── ADMIN AUTH ──
+async function checkAdmin() {
+  try {
+    const { user } = await API.auth.me();
+    if (!user || user.role !== 'admin') {
+      window.location.href = 'store.html?admin=1';
+      return false;
+    }
+    return true;
+  } catch (e) {
+    window.location.href = 'store.html?admin=1';
+    return false;
+  }
+}
+
+// ── LISTINGS DATA ──
+let listings = [
+  {id:1,name:'Omega Brainrot Skin',game:'Steal a Brainrot',cat:'Skins / Cosmetics',rarity:'Legendary',price:9.99,orig:null,stock:3,limited:true,status:'active',visible:true},
+  {id:2,name:'Electric Aura Pack',game:'Steal a Brainrot',cat:'Skins / Cosmetics',rarity:'Rare',price:4.99,orig:7.99,stock:null,limited:false,status:'active',visible:true},
+  {id:3,name:'Glazed Champion Title',game:'Donut SMP',cat:'Titles & Badges',rarity:'Rare',price:5.99,orig:null,stock:null,limited:false,status:'active',visible:true},
+  {id:4,name:'SMP Founder Badge',game:'Donut SMP',cat:'Titles & Badges',rarity:'Legendary',price:19.99,orig:null,stock:1,limited:true,status:'active',visible:true},
+  {id:5,name:'Chaos Bundle',game:'Steal a Brainrot',cat:'Bundles',rarity:'Rare',price:12.49,orig:19.99,stock:null,limited:false,status:'active',visible:true},
+  {id:6,name:'VIP Donut Pass',game:'Donut SMP',cat:'VIP / Ranks',rarity:'Rare',price:7.99,orig:null,stock:null,limited:false,status:'active',visible:true},
+  {id:7,name:'Purple Starter Pack',game:'Steal a Brainrot',cat:'Bundles',rarity:'Common',price:1.99,orig:null,stock:null,limited:false,status:'active',visible:true},
+  {id:8,name:'Inferno Donut Crown',game:'Donut SMP',cat:'Limited / Seasonal',rarity:'Legendary',price:12.99,orig:null,stock:2,limited:true,status:'active',visible:true},
+  {id:9,name:'Brainrot Game Pass',game:'Steal a Brainrot',cat:'Game Passes',rarity:'Uncommon',price:6.99,orig:null,stock:null,limited:false,status:'draft',visible:false},
+  {id:10,name:'Elite Rank — Donut',game:'Donut SMP',cat:'VIP / Ranks',rarity:'Rare',price:14.99,orig:null,stock:null,limited:false,status:'active',visible:true},
+  {id:11,name:'Winter Seasonal Bundle',game:'Donut SMP',cat:'Limited / Seasonal',rarity:'Rare',price:9.49,orig:14.99,stock:null,limited:true,status:'active',visible:true},
+  {id:12,name:'Shadow Skin Pack',game:'Steal a Brainrot',cat:'Skins / Cosmetics',rarity:'Uncommon',price:3.49,orig:null,stock:null,limited:false,status:'active',visible:true},
+];
+
+let categories = [];
+
+let editingId = null;
+
+// ── PAGES ──
+const PAGE_IDS = ['dashboard','games','listings','categories','orders','vouches','giftcodes','chat','settings'];
+function showPage(id, navEl){
+  if (!PAGE_IDS.includes(id)) id = 'dashboard';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page = document.getElementById('page-'+id);
+  if(page) page.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const targetNav = navEl || document.querySelector(`.nav-item[data-page="${id}"]`);
+  if(targetNav) targetNav.classList.add('active');
+  const titles={dashboard:'Dashboard',games:'Games',listings:'All Listings',categories:'Categories',orders:'Orders',vouches:'Vouches',giftcodes:'Gift Codes',chat:'Chat Inbox',settings:'Store Settings'};
+  document.getElementById('topbarTitle').textContent=titles[id]||id;
+  if(id==='listings') renderListings();
+  if(id==='categories') loadCategoriesPage();
+  if(id==='games') loadGamesPage();
+  if(id==='vouches') loadVouchesPage();
+  if(id==='orders') loadOrdersPage();
+  if(id==='giftcodes') loadGiftCodesPage();
+  if(id==='dashboard') { loadDashboardOrders(); loadDashboardStats(); }
+  if(id==='chat') loadChatPage();
+  if(id==='settings') loadStoreSettings();
+  location.hash = id;
+}
+
+async function loadStoreSettings() {
+  try {
+    const st = await API.store.getStatus();
+    const t = document.getElementById('storeOfflineToggle');
+    if (t) t.classList.toggle('on', !!st.offline);
+  } catch (e) { console.warn('Store settings load failed', e); }
+}
+async function toggleStoreOffline(el) {
+  el.classList.toggle('on');
+  const offline = el.classList.contains('on');
+  try {
+    await API.store.setOffline(offline);
+    showToast(offline ? 'Store is now offline' : 'Store is back online');
+  } catch (e) { showToast('Failed to update'); el.classList.toggle('on'); }
+}
+
+// ── LISTINGS TABLE ──
+const rarityPill={Legendary:'pill-legendary',Rare:'pill-rare',Uncommon:'pill-uncommon',Common:'pill-common'};
+
+async function loadListingsFromAPI() {
+  try {
+    const data = await API.get('/api/items?visible=false');
+    listings = data.map(i => ({ ...i, game: i.game_name, cat: i.category }));
+    renderListings();
+    document.getElementById('listingsBadge').textContent = listings.length;
+  } catch (e) { listings = []; renderListings(); }
+}
+
+function renderListings(){
+  document.getElementById('listingsBody').innerHTML = listings.map(item=>`
+    <tr>
+      <td>
+        <div class="item-row-info">
+          <div class="tbl-img">${(item.image_url||item.img)?`<img src="${(item.image_url||item.img).replace(/"/g,'&quot;')}" alt="">`:`<div class="tbl-img-ph"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>`}
+          <div>
+            <div class="item-row-name">${item.name}</div>
+            ${item.limited?'<div class="item-row-sub" style="color:#f87171">Limited</div>':''}
+          </div>
+        </div>
+      </td>
+      <td style="color:var(--muted);font-size:10px;">${item.game||item.game_name||'-'}</td>
+      <td style="font-size:10px;color:var(--text-dim);">${item.cat}</td>
+      <td><span class="pill ${rarityPill[item.rarity]||'pill-common'}">${item.rarity}</span></td>
+      <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--blue-pale);">
+        $${item.price.toFixed(2)}
+        ${item.orig?`<span style="font-size:9px;color:var(--muted);text-decoration:line-through;margin-left:4px;font-family:'IBM Plex Mono'">$${item.orig.toFixed(2)}</span>`:''}
+      </td>
+      <td>${item.stock?`<span class="pill pill-limited">${item.stock} left</span>`:`<span class="pill pill-active">Unlimited</span>`}</td>
+      <td><span class="pill ${item.status==='active'?'pill-active':'pill-draft'}">${item.status==='active'?'Active':'Draft'}</span></td>
+      <td><div class="toggle ${item.visible?'on':''}" onclick="toggleVisible('${item.id}',this)"></div></td>
+      <td>
+        <div class="action-btns">
+          <button class="icon-btn edit" title="Edit" onclick="editListing('${item.id}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="icon-btn del" title="Delete" onclick="deleteListing('${item.id}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function toggleVisible(id, el){
+  const item = listings.find(i=>i.id===id);
+  if(!item) return;
+  try {
+    await API.put('/api/items/'+id, { visible: !item.visible });
+    item.visible = !item.visible;
+    el.classList.toggle('on', item.visible);
+  } catch(e) { showToast(e.message); }
+}
+
+async function deleteListing(id){
+  if(!confirm('Delete this listing? This cannot be undone.')) return;
+  try {
+    await API.delete('/api/items/'+id);
+    listings = listings.filter(i=>i.id!==id);
+    renderListings();
+    showToast('Listing deleted');
+  } catch(e) { showToast(e.message); }
+}
+
+function editListing(id){
+  const item = listings.find(i=>i.id===id);
+  if(!item) return;
+  editingId = id;
+  document.getElementById('formTitle').textContent = 'Edit Listing';
+  document.getElementById('f-name').value = item.name;
+  document.getElementById('f-game').value = item.game_id || item.game;
+  document.getElementById('f-cat').value = item.cat || item.category;
+  document.getElementById('f-rarity').value = item.rarity;
+  document.getElementById('f-price').value = item.price;
+  document.getElementById('f-orig').value = item.orig||'';
+  document.getElementById('f-stock').value = item.stock||'';
+  document.getElementById('f-status').value = item.status;
+  document.getElementById('f-limited').checked = item.limited;
+  document.getElementById('f-visible').checked = item.visible;
+  const preview = document.getElementById('imgPreview');
+  if (item.image_url || item.img) {
+    preview.src = item.image_url || item.img;
+    preview.style.display = 'block';
+    document.getElementById('imgUploadInner').style.display = 'none';
+  } else {
+    preview.style.display = 'none';
+    document.getElementById('imgUploadInner').style.display = 'block';
+  }
+  openForm();
+}
+
+// ── FORM ──
+function openForm(){document.getElementById('formOverlay').classList.add('open');}
+function closeForm(){
+  document.getElementById('formOverlay').classList.remove('open');
+  editingId=null;
+  document.getElementById('formTitle').textContent='New Listing';
+  document.getElementById('imgPreview').style.display='none';
+  document.getElementById('imgUploadInner').style.display='block';
+}
+function closeFormOutside(e){if(e.target===document.getElementById('formOverlay'))closeForm();}
+
+function handleImgUpload(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('imgPreview');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    document.getElementById('imgUploadInner').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitListing(){
+  const name = document.getElementById('f-name').value.trim();
+  const price = parseFloat(document.getElementById('f-price').value);
+  const gameId = document.getElementById('f-game').value;
+  if(!name){showToast('Item name is required');return;}
+  if(!price||isNaN(price)){showToast('Valid price is required');return;}
+  if(!gameId){showToast('Select a game');return;}
+
+  const data = {
+    name,
+    game_id:  gameId,
+    cat:      document.getElementById('f-cat').value,
+    rarity:   document.getElementById('f-rarity').value,
+    price,
+    orig:     parseFloat(document.getElementById('f-orig').value)||null,
+    stock:    parseInt(document.getElementById('f-stock').value)||null,
+    status:   document.getElementById('f-status').value,
+    limited:  document.getElementById('f-limited').checked,
+    visible:  document.getElementById('f-visible').checked,
+    description: document.getElementById('f-desc').value || '',
+  };
+
+  try {
+    if(editingId){
+      await API.put('/api/items/'+editingId, data);
+      showToast(`"${name}" updated`);
+    } else {
+      const fd = new FormData();
+      Object.entries(data).forEach(([k,v]) => { if(v!=null) fd.append(k, v); });
+      const img = document.getElementById('imgFileInput').files[0];
+      if(img) fd.append('image', img);
+      const res = await fetch('/api/items', { method: 'POST', credentials: 'include', body: fd });
+      if(!res.ok) throw new Error((await res.json()).error || 'Failed');
+      showToast(`"${name}" added to store`);
+    }
+    closeForm();
+    loadListingsFromAPI();
+  } catch(e) { showToast(e.message || 'Failed'); }
+}
+
+// ── CATEGORIES ──
+const catIcons = {
+  'Skins / Cosmetics':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>',
+  'Titles & Badges':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>',
+  'Bundles':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+  'Game Passes':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  'VIP / Ranks':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  'Limited / Seasonal':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+};
+
+function renderCategories(){
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = categories.map((c)=>`
+    <div class="cat-card">
+      <div class="cat-card-left">
+        <div class="cat-icon">${catIcons[c.name]||catIcons['Bundles']}</div>
+        <div>
+          <div class="cat-name">${(c.name||'').replace(/"/g,'&quot;')}</div>
+          <div class="cat-count">${(c.game||'All Games').replace(/"/g,'&quot;')} · ${c.count||0} items</div>
+        </div>
+      </div>
+      <div class="cat-actions">
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        <button class="icon-btn del" onclick="deleteCategory('${c.id}')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+    </div>
+  `).join('') + `<button class="cat-add" onclick="openCatForm()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Category
+  </button>`;
+}
+
+async function loadCategoriesPage() {
+  try {
+    if (!games.length) games = await API.get('/api/games');
+    categories = await API.categories.list();
+    const fcat = document.getElementById('f-cat');
+    if (fcat) {
+      const cur = fcat.value;
+      fcat.innerHTML = categories.map(c => `<option value="${(c.name||'').replace(/"/g,'&quot;')}">${(c.name||'').replace(/</g,'&lt;')}</option>`).join('');
+      if (cur && categories.some(c=>c.name===cur)) fcat.value = cur;
+      else if (categories.length) fcat.value = categories[0].name;
+    }
+    const newCatGame = document.getElementById('newCatGame');
+    if (newCatGame && games.length) {
+      const cur = newCatGame.value;
+      newCatGame.innerHTML = '<option value="All Games">All Games</option>' + games.map(g => `<option value="${(g.name||'').replace(/"/g,'&quot;')}">${(g.name||'').replace(/</g,'&lt;')}</option>`).join('');
+      if (cur) newCatGame.value = cur;
+    }
+    renderCategories();
+  } catch (e) { document.getElementById('catGrid').innerHTML = '<p style="color:var(--muted);">Failed to load categories.</p>'; }
+}
+
+function openCatForm(){
+  const newCatGame = document.getElementById('newCatGame');
+  if (newCatGame && games.length && newCatGame.options.length <= 1) {
+    newCatGame.innerHTML = '<option value="All Games">All Games</option>' + games.map(g => `<option value="${(g.name||'').replace(/"/g,'&quot;')}">${(g.name||'').replace(/</g,'&lt;')}</option>`).join('');
+  }
+  document.getElementById('catForm').style.display='block';
+  document.getElementById('catForm').scrollIntoView({behavior:'smooth'});
+}
+
+async function addCategory(){
+  const name = document.getElementById('newCatName').value.trim();
+  const game = document.getElementById('newCatGame').value || 'All Games';
+  if(!name){showToast('Category name required');return;}
+  try {
+    await API.categories.create(name, game);
+    document.getElementById('newCatName').value='';
+    document.getElementById('catForm').style.display='none';
+    await loadCategoriesPage();
+    showToast(`Category "${name}" added`);
+  } catch (e) { showToast(e.message || 'Failed to add category'); }
+}
+
+async function deleteCategory(id){
+  if(!confirm('Delete this category?')) return;
+  try {
+    await API.categories.delete(id);
+    await loadCategoriesPage();
+    showToast('Category deleted');
+  } catch (e) { showToast(e.message || 'Failed to delete'); }
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toast').classList.add('show');
+  toastTimer=setTimeout(()=>document.getElementById('toast').classList.remove('show'),2800);
+}
+
+// ── GAMES ──
+let games = [];
+let editingGameId = null;
+async function loadGamesPage() {
+  try {
+    games = await API.get('/api/games');
+    const list = document.getElementById('gamesList');
+    list.innerHTML = games.map(g => `
+      <div class="gm-row" style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:9px;background:var(--bg3);border:1px solid var(--border);">
+        <div class="gm-icon" style="width:32px;height:32px;border-radius:8px;overflow:hidden;flex-shrink:0;background:${g.accent_color||'#1d4ed8'};display:flex;align-items:center;justify-content:center;">${g.icon_url?`<img src="${g.icon_url.replace(/"/g,'&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;">`:''}</div>
+        <div class="gm-info" style="flex:1;">
+          <div class="gm-name" style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;">${g.name}</div>
+          <div class="gm-meta" style="font-size:9px;color:var(--muted);">${g.item_count} items · ${g.visible?'Visible':'Hidden'}</div>
+        </div>
+        <div class="gm-actions" style="display:flex;gap:6px;">
+          <span class="pill ${g.visible?'pill-active':'pill-draft'}">${g.visible?'Active':'Hidden'}</span>
+          <button class="icon-btn edit" onclick="editGame('${g.id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        </div>
+      </div>
+    `).join('') + `<div class="gm-add" style="padding:20px;border:2px dashed var(--border);border-radius:10px;text-align:center;cursor:pointer;color:var(--muted);" onclick="openGameForm()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:8px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add New Game</div>`;
+  } catch (e) { document.getElementById('gamesList').innerHTML = '<p style="color:var(--muted);">Failed to load games.</p>'; }
+}
+let gameIconRemoved = false;
+function openGameForm() {
+  editingGameId = null;
+  gameIconRemoved = false;
+  document.getElementById('gameFormTitle').textContent = 'New Game';
+  document.getElementById('gameName').value = '';
+  document.getElementById('gameColor').value = '#1d4ed8';
+  document.getElementById('gameVisible').classList.add('on');
+  document.getElementById('gameIconInput').value = '';
+  updateGameIconPreview(null);
+  document.getElementById('gameFormOverlay').classList.add('open');
+}
+function closeGameForm() { document.getElementById('gameFormOverlay').classList.remove('open'); }
+function updateGameIconPreview(urlOrFile) {
+  const el = document.getElementById('gameIconPreview');
+  el.innerHTML = '';
+  if (urlOrFile instanceof File) {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(urlOrFile);
+    img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+    el.appendChild(img);
+  } else if (urlOrFile) {
+    const img = document.createElement('img');
+    img.src = urlOrFile;
+    img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+    el.appendChild(img);
+  } else {
+    el.innerHTML = '<span style="font-size:20px;color:var(--muted);">?</span>';
+  }
+}
+function clearGameIcon() {
+  document.getElementById('gameIconInput').value = '';
+  gameIconRemoved = true;
+  updateGameIconPreview(null);
+}
+function editGame(id) {
+  const g = games.find(x => x.id === id);
+  if (!g) return;
+  editingGameId = id;
+  gameIconRemoved = false;
+  document.getElementById('gameFormTitle').textContent = 'Edit Game';
+  document.getElementById('gameName').value = g.name;
+  document.getElementById('gameColor').value = g.accent_color || '#1d4ed8';
+  document.getElementById('gameVisible').classList.toggle('on', g.visible);
+  document.getElementById('gameIconInput').value = '';
+  updateGameIconPreview(g.icon_url || null);
+  document.getElementById('gameFormOverlay').classList.add('open');
+}
+document.getElementById('gameIconInput').addEventListener('change', function() {
+  if (this.files && this.files[0]) { gameIconRemoved = false; updateGameIconPreview(this.files[0]); }
+});
+async function submitGame() {
+  const name = document.getElementById('gameName').value.trim();
+  if (!name) { showToast('Name required'); return; }
+  const data = {
+    name,
+    accent_color: document.getElementById('gameColor').value,
+    visible: document.getElementById('gameVisible').classList.contains('on')
+  };
+  const iconInput = document.getElementById('gameIconInput');
+  if (iconInput.files && iconInput.files[0]) data.icon = iconInput.files[0];
+  if (gameIconRemoved) data.icon_url = '';
+  try {
+    if (editingGameId) {
+      await API.games.update(editingGameId, data);
+      showToast('Game updated');
+    } else {
+      await API.games.create(data);
+      showToast('Game created');
+    }
+    closeGameForm();
+    loadGamesPage();
+    loadGamesForForm();
+  } catch (e) { showToast(e.message || 'Failed'); }
+}
+
+// ── VOUCHES ──
+async function loadVouchesPage() {
+  try {
+    const vouches = await API.vouches.list();
+    const grid = document.getElementById('adminVouchGrid');
+    grid.innerHTML = vouches.map(v => `
+      <div class="vouch-card" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+        <div style="height:100px;background:var(--bg3);overflow:hidden;">${v.screenshot_url ? `<img src="${v.screenshot_url}" style="width:100%;height:100%;object-fit:cover;">` : ''}</div>
+        <div style="padding:12px;">
+          <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;">${v.buyer_username}</div>
+          <div style="font-size:9px;color:var(--muted);">${v.item_name}</div>
+          <button class="btn-sm btn-danger" style="margin-top:8px;font-size:9px;" onclick="deleteVouch('${v.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) { document.getElementById('adminVouchGrid').innerHTML = '<p style="color:var(--muted);">Failed to load.</p>'; }
+}
+async function submitVouch() {
+  const buyer = document.getElementById('vouchBuyer').value.trim();
+  const item = document.getElementById('vouchItem').value.trim();
+  const file = document.getElementById('vouchFile').files[0];
+  if (!buyer || !item || !file) { showToast('Fill all fields and select screenshot'); return; }
+  try {
+    const fd = new FormData();
+    fd.append('buyer_username', buyer);
+    fd.append('item_name', item);
+    fd.append('screenshot', file);
+    const res = await fetch('/api/vouches', { method: 'POST', credentials: 'include', body: fd });
+    if (!res.ok) throw new Error((await res.json()).error || 'Failed');
+    showToast('Vouch posted');
+    document.getElementById('vouchForm').style.display = 'none';
+    document.getElementById('vouchBuyer').value = '';
+    document.getElementById('vouchItem').value = '';
+    document.getElementById('vouchFile').value = '';
+    loadVouchesPage();
+  } catch (e) { showToast(e.message || 'Failed'); }
+}
+async function deleteVouch(id) {
+  if (!confirm('Delete this vouch?')) return;
+  try { await API.delete('/api/vouches/' + id); showToast('Deleted'); loadVouchesPage(); } catch (e) { showToast(e.message); }
+}
+
+function openChatVouchModal() {
+  if (!selectedOrderId) { showToast('Select an order first'); return; }
+  const o = chatOrders.find(x => x.id === selectedOrderId);
+  document.getElementById('chatVouchBuyer').value = o ? (o.username || o.user_email || '').split('@')[0] : '';
+  document.getElementById('chatVouchItem').value = o ? (o.item_name || '') : '';
+  const fileEl = document.getElementById('chatVouchFile');
+  if (fileEl) try { fileEl.value = ''; } catch (_) {}
+  const overlay = document.getElementById('chatVouchOverlay');
+  if (overlay) overlay.style.display = 'flex';
+}
+function closeChatVouchModal() {
+  const el = document.getElementById('chatVouchOverlay');
+  if (el) el.style.display = 'none';
+}
+async function submitChatVouch() {
+  const buyer = document.getElementById('chatVouchBuyer').value.trim();
+  const item = document.getElementById('chatVouchItem').value.trim();
+  const file = document.getElementById('chatVouchFile').files[0];
+  if (!buyer || !item || !file) { showToast('Fill all fields and select screenshot'); return; }
+  try {
+    const fd = new FormData();
+    fd.append('buyer_username', buyer);
+    fd.append('item_name', item);
+    fd.append('screenshot', file);
+    const res = await fetch('/api/vouches', { method: 'POST', credentials: 'include', body: fd });
+    if (!res.ok) throw new Error((await res.json()).error || 'Failed');
+    showToast('Vouch posted');
+    closeChatVouchModal();
+    loadVouchesPage();
+  } catch (e) { showToast(e.message || 'Failed'); }
+}
+
+// ── GIFT CODES ──
+let lastGeneratedCodes = [];
+async function loadGiftCodesPage() {
+  try {
+    const codes = await API.get('/api/giftcodes');
+    document.getElementById('giftCodesBody').innerHTML = codes.map(g => `
+      <tr>
+        <td style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;">${g.code}</td>
+        <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--blue-pale);">$${Number(g.amount).toFixed(2)}</td>
+        <td><span class="pill ${g.used_by_id?'pill-limited':'pill-active'}">${g.used_by_id?'Redeemed':'Active'}</span></td>
+        <td style="font-size:10px;color:var(--muted);">${g.used_by_id ? (g.used_by_email || g.used_by_username || '—') : '—'}</td>
+        <td style="font-size:10px;color:var(--text-dim);">${g.used_at ? new Date(g.used_at).toLocaleString() : (g.created_at ? new Date(g.created_at).toLocaleString() : '—')}</td>
+        <td><button type="button" class="icon-btn del" title="Delete" onclick="if(confirm('Delete this gift code?')) deleteGiftCode('${g.id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No gift codes yet</td></tr>';
+  } catch (e) {
+    document.getElementById('giftCodesBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--red);padding:24px;">Failed to load</td></tr>';
+  }
+}
+function openGiftCodeForm() {
+  document.getElementById('giftCodeForm').style.display = 'block';
+  document.getElementById('giftCodeResult').style.display = 'none';
+}
+async function generateGiftCodes() {
+  const amount = parseFloat(document.getElementById('gcAmount').value);
+  const count = parseInt(document.getElementById('gcCount').value, 10);
+  if (!amount || amount < 0.01 || amount > 1000) { showToast('Amount must be $0.01–$1000'); return; }
+  if (!count || count < 1 || count > 50) { showToast('Count must be 1–50'); return; }
+  try {
+    const data = await API.post('/api/giftcodes', { amount, count });
+    lastGeneratedCodes = data.codes || [];
+    document.getElementById('giftCodeList').textContent = lastGeneratedCodes.map(c => `${c.code} → $${c.amount.toFixed(2)}`).join('\n');
+    document.getElementById('giftCodeResult').style.display = 'block';
+    document.getElementById('giftCodeForm').style.display = 'none';
+    showToast(`Generated ${lastGeneratedCodes.length} code(s)`);
+    loadGiftCodesPage();
+  } catch (e) { showToast(e.message || 'Failed'); }
+}
+function copyGiftCodes() {
+  const text = lastGeneratedCodes.map(c => `${c.code} → $${c.amount.toFixed(2)}`).join('\n');
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => showToast('Copy failed'));
+}
+async function deleteGiftCode(id) {
+  try {
+    await API.giftcodes.delete(id);
+    showToast('Gift code deleted');
+    loadGiftCodesPage();
+  } catch (e) { showToast(e.message || 'Delete failed'); }
+}
+
+// ── CHAT ──
+let chatOrders = [];
+let selectedOrderId = null;
+async function loadChatPage() {
+  try {
+    const vouchBtn = document.getElementById('chatPostVouchBtn');
+    if (vouchBtn) vouchBtn.onclick = openChatVouchModal;
+    chatOrders = await API.orders.list();
+    if (!window._adminChatSocket && typeof io !== 'undefined') {
+      window._adminChatSocket = io({ transports: ['polling', 'websocket'], reconnection: true });
+      window._adminChatSocket.on('new_message', () => { if (selectedOrderId) loadChatMessages(selectedOrderId); });
+    }
+    const list = document.getElementById('chatThreadList');
+    list.innerHTML = chatOrders.map(o => `
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="selectChatOrder('${o.id}')" data-order="${o.id}">
+        <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;">${(o.item_name||'Order').replace(/"/g,'&quot;')}</div>
+        <div style="font-size:9px;color:var(--muted);">${(o.username || o.user_email || '—').replace(/"/g,'&quot;')} · <span class="chat-status-${(o.status||'pending').toLowerCase()}">${o.status||'pending'}</span></div>
+      </div>
+    `).join('') || '<p style="padding:20px;color:var(--muted);">No orders yet. Chats appear when customers place orders.</p>';
+    document.getElementById('chatBadge').textContent = chatOrders.length;
+  } catch (e) {
+    document.getElementById('chatThreadList').innerHTML = '<p style="padding:20px;color:var(--muted);">Failed to load. Make sure you are signed in as admin.</p>';
+  }
+}
+let adminChatPendingFiles = [];
+async function selectChatOrder(orderId) {
+  selectedOrderId = orderId;
+  adminChatPendingFiles = [];
+  const fi = document.getElementById('chatFileInput');
+  if (fi) fi.value = '';
+  const pf = document.getElementById('chatPendingFiles');
+  if (pf) pf.innerHTML = '';
+  document.querySelectorAll('#chatThreadList > div[data-order]').forEach(el => el.style.background = el.dataset.order === orderId ? 'rgba(29,78,216,0.1)' : '');
+  const o = chatOrders.find(x => x.id === orderId);
+  document.getElementById('chatHeader').textContent = o ? `${o.item_name} — ${o.username || o.user_email}` : 'Select an order';
+  const detailsEl = document.getElementById('chatOrderDetails');
+  const detailsContent = document.getElementById('chatOrderDetailsContent');
+  if (o && detailsEl && detailsContent) {
+    detailsEl.style.display = 'block';
+    const dateStr = o.created_at ? new Date(o.created_at).toLocaleString() : '—';
+    const imgHtml = o.item_image_url
+      ? `<div style="width:64px;height:64px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--bg3);"><img src="${(o.item_image_url||'').replace(/"/g,'&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;"></div>`
+      : `<div style="width:64px;height:64px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 9 18 0"/><path d="M9 21V9"/></svg></div>`;
+    detailsContent.innerHTML = imgHtml + `
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;flex:1;min-width:0;">
+        <div><span style="color:var(--muted);">Amount</span><div style="color:var(--cyan);font-weight:600;">$${Number(o.amount_paid).toFixed(2)}</div></div>
+        <div><span style="color:var(--muted);">Payment</span><div>${o.payment_method || '—'}</div></div>
+        <div><span style="color:var(--muted);">Status</span><div><span class="chat-status-${(o.status||'').toLowerCase()}">${o.status||'—'}</span></div></div>
+        <div><span style="color:var(--muted);">Order ID</span><div style="font-family:monospace;">#${o.id.slice(-8).toUpperCase()}</div></div>
+        <div><span style="color:var(--muted);">Date</span><div>${dateStr}</div></div>
+      </div>
+    `;
+  } else if (detailsEl) detailsEl.style.display = 'none';
+  const cancelBtn = document.getElementById('chatCancelOrderBtn');
+  const approveBtn = document.getElementById('chatApproveCancelBtn');
+  const rejectBtn = document.getElementById('chatRejectCancelBtn');
+  const reopenBtn = document.getElementById('chatReopenBtn');
+  if (cancelBtn) cancelBtn.style.display = (o && o.status === 'pending') ? 'inline-block' : 'none';
+  if (approveBtn) approveBtn.style.display = (o && o.status === 'cancel_requested') ? 'inline-block' : 'none';
+  if (rejectBtn) rejectBtn.style.display = (o && o.status === 'cancel_requested') ? 'inline-block' : 'none';
+  if (reopenBtn) reopenBtn.style.display = (o && o.status === 'cancelled') ? 'inline-block' : 'none';
+  document.getElementById('chatInputRow').style.display = 'flex';
+  if (window._adminChatSocket) { window._adminChatSocket.emit('join_order', { order_id: orderId }); }
+  await loadChatMessages(orderId);
+}
+function renderAdminMsgAttachments(attachments) {
+  if (!attachments || !attachments.length) return '';
+  const imgExt = /\.(jpg|jpeg|png|gif|webp)$/i;
+  return attachments.map(a => {
+    const url = a.url || '';
+    const fn = (a.filename || '').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    if (imgExt.test(fn)) return `<div class="chat-msg-attach"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${fn}"></a></div>`;
+    return `<div class="chat-msg-attach"><a href="${url}" target="_blank" rel="noopener">📎 ${fn}</a></div>`;
+  }).join('');
+}
+async function loadChatMessages(orderId) {
+  try {
+    const msgs = await API.messages.list(orderId);
+    const el = document.getElementById('chatMessages');
+    const o = chatOrders.find(x => x.id === orderId);
+    const buyerAvatar = o ? o.user_avatar_url : null;
+    el.innerHTML = msgs.map(m => {
+      const content = (m.content||'').replace(/</g,'&lt;').replace(/"/g,'&quot;') || '(attachment)';
+      const attachments = renderAdminMsgAttachments(m.attachments);
+      const avatarUrl = m.sender_role==='buyer' ? (m.sender_avatar_url||buyerAvatar) : null;
+      const avatarHtml = avatarUrl ? `<img src="${avatarUrl.replace(/"/g,'&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;">` : (m.sender_role==='admin'?'A':m.sender_role==='system'?'S':'U');
+      return `<div style="display:flex;gap:10px;margin-bottom:12px;${m.sender_role==='admin'?'flex-direction:row-reverse':''}">
+        <div style="width:28px;height:28px;border-radius:50%;background:${m.sender_role==='admin'?'rgba(29,78,216,0.3)':'rgba(16,185,129,0.2)'};overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;">${avatarHtml}</div>
+        <div><div style="padding:10px 14px;border-radius:10px;background:${m.sender_role==='admin'?'rgba(29,78,216,0.15)':'rgba(16,185,129,0.1)'};font-size:11px;">${content}</div>${attachments}<div style="font-size:8px;color:var(--muted);margin-top:4px;">${new Date(m.created_at).toLocaleTimeString()}</div></div>
+      </div>`;
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  } catch (e) { document.getElementById('chatMessages').innerHTML = '<p style="color:var(--muted);">Failed to load messages.</p>'; }
+}
+function renderAdminPendingFiles() {
+  const el = document.getElementById('chatPendingFiles');
+  if (!el) return;
+  el.innerHTML = adminChatPendingFiles.map((f, i) => `<span class="chat-pending-file">${f.name.slice(0,24)}${f.name.length>24?'…':''} <span class="remove" onclick="adminChatPendingFiles.splice(${i},1);renderAdminPendingFiles()">×</span></span>`).join('');
+}
+document.getElementById('chatFileInput').addEventListener('change', function() {
+  adminChatPendingFiles = adminChatPendingFiles.concat(Array.from(this.files || []));
+  this.value = '';
+  renderAdminPendingFiles();
+});
+document.getElementById('chatInput')?.addEventListener('paste', function(e) {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      e.preventDefault();
+      const file = item.getAsFile();
+      if (file) {
+        adminChatPendingFiles.push(file);
+        renderAdminPendingFiles();
+        showToast('Image pasted — click Send');
+      }
+      break;
+    }
+  }
+});
+async function sendChatMsg() {
+  if (!selectedOrderId) return;
+  const input = document.getElementById('chatInput');
+  const content = input.value.trim();
+  if (!content && !adminChatPendingFiles.length) return;
+  try {
+    if (adminChatPendingFiles.length) {
+      await API.messages.sendWithFiles(selectedOrderId, content, adminChatPendingFiles);
+      adminChatPendingFiles = [];
+      document.getElementById('chatPendingFiles').innerHTML = '';
+    } else {
+      await API.messages.send(selectedOrderId, content);
+    }
+    input.value = '';
+    loadChatMessages(selectedOrderId);
+  } catch (e) { showToast(e.message); }
+}
+async function markDelivered() {
+  if (!selectedOrderId) return;
+  try {
+    await API.orders.deliver(selectedOrderId);
+    showToast('Marked as delivered');
+    const o = chatOrders.find(x => x.id === selectedOrderId);
+    if (o) o.status = 'delivered';
+    loadChatPage();
+  } catch (e) { showToast(e.message); }
+}
+async function cancelOrderFromChat() {
+  if (!selectedOrderId) return;
+  if (!confirm('Cancel this order? This cannot be undone.')) return;
+  try {
+    await API.orders.cancel(selectedOrderId);
+    showToast('Order cancelled');
+    const o = chatOrders.find(x => x.id === selectedOrderId);
+    if (o) o.status = 'cancelled';
+    loadChatPage();
+    document.getElementById('chatCancelOrderBtn').style.display = 'none';
+    document.getElementById('chatApproveCancelBtn').style.display = 'none';
+    document.getElementById('chatRejectCancelBtn').style.display = 'none';
+    document.getElementById('chatReopenBtn').style.display = 'none';
+  } catch (e) { showToast(e.message); }
+}
+async function reopenOrderFromChat() {
+  if (!selectedOrderId) return;
+  if (!confirm('Reopen this order? It will be set back to pending.')) return;
+  try {
+    await API.orders.reopen(selectedOrderId);
+    showToast('Order reopened');
+    const o = chatOrders.find(x => x.id === selectedOrderId);
+    if (o) o.status = 'pending';
+    loadChatPage();
+    document.getElementById('chatReopenBtn').style.display = 'none';
+  } catch (e) { showToast(e.message); }
+}
+async function approveCancelFromChat() {
+  if (!selectedOrderId) return;
+  if (!confirm('Approve this cancel request?')) return;
+  try {
+    await API.orders.approveCancel(selectedOrderId);
+    showToast('Cancel approved');
+    const o = chatOrders.find(x => x.id === selectedOrderId);
+    if (o) o.status = 'cancelled';
+    loadChatPage();
+    document.getElementById('chatApproveCancelBtn').style.display = 'none';
+    document.getElementById('chatRejectCancelBtn').style.display = 'none';
+    document.getElementById('chatReopenBtn').style.display = 'none';
+  } catch (e) { showToast(e.message); }
+}
+async function rejectCancelFromChat() {
+  if (!selectedOrderId) return;
+  if (!confirm('Reject this cancel request? Order will remain pending.')) return;
+  try {
+    await API.orders.rejectCancel(selectedOrderId);
+    showToast('Cancel rejected');
+    const o = chatOrders.find(x => x.id === selectedOrderId);
+    if (o) o.status = 'pending';
+    loadChatPage();
+    document.getElementById('chatApproveCancelBtn').style.display = 'none';
+    document.getElementById('chatRejectCancelBtn').style.display = 'none';
+    document.getElementById('chatReopenBtn').style.display = 'none';
+  } catch (e) { showToast(e.message); }
+}
+
+// ── DASHBOARD STATS ──
+async function loadDashboardStats() {
+  try {
+    const s = await API.stats();
+    document.getElementById('statRevenue').textContent = '$' + Number(s.revenue).toFixed(2);
+    document.getElementById('statOrders').textContent = s.orders;
+    document.getElementById('statListings').textContent = s.listings;
+    document.getElementById('statPending').textContent = s.pending;
+    const tbody = document.getElementById('topItemsBody');
+    tbody.innerHTML = (s.top_items || []).map(t => `
+      <tr>
+        <td><div class="item-row-info"><div class="tbl-img"><div class="tbl-img-ph"></div></div><div><div class="item-row-name">${t.name}</div><div class="item-row-sub">${t.rarity||''}</div></div></div></td>
+        <td style="color:var(--muted)">${t.game_name||'-'}</td>
+        <td style="font-family:'Syne',sans-serif;font-weight:700;">${t.sold}</td>
+        <td style="color:var(--blue-pale);font-family:'Syne',sans-serif;font-weight:700;">$${Number(t.revenue).toFixed(2)}</td>
+        <td>${t.stock?`<span class="pill pill-limited">${t.stock} left</span>`:'<span class="pill pill-active">In Stock</span>'}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="5" style="color:var(--muted);padding:20px;">No sales yet</td></tr>';
+  } catch (e) {}
+}
+
+// ── ORDERS ──
+async function loadDashboardOrders() {
+  try {
+    const orders = await API.orders.list();
+    const tbody = document.getElementById('dashboardOrdersBody');
+    if (tbody) tbody.innerHTML = orders.slice(0, 5).map(o => `
+      <tr>
+        <td style="color:var(--blue-pale);font-weight:600;">#${o.id.slice(-6).toUpperCase()}</td>
+        <td>${o.item_name}</td>
+        <td>${o.username || o.user_email || '-'}</td>
+        <td style="color:var(--blue-pale);font-family:'Syne',sans-serif;font-weight:700;">$${Number(o.amount_paid).toFixed(2)}</td>
+        <td><span class="pill ${o.status==='delivered'?'pill-active':o.status==='cancelled'?'pill-sold':'pill-draft'}">${o.status}</span></td>
+        <td style="color:var(--muted)">${new Date(o.created_at).toLocaleDateString()}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" style="color:var(--muted);padding:20px;">No orders yet</td></tr>';
+  } catch (e) {
+    const tbody = document.getElementById('dashboardOrdersBody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);padding:20px;">Failed to load</td></tr>';
+  }
+}
+async function loadOrdersPage() {
+  try {
+    const orders = await API.orders.list();
+    document.getElementById('ordersBadge').textContent = orders.filter(o=>o.status==='pending'||o.status==='cancel_requested').length;
+    document.getElementById('ordersTotalLabel').textContent = orders.length + ' total orders';
+    const tbody = document.getElementById('ordersTableBody');
+    if (tbody) tbody.innerHTML = orders.map(o => `
+      <tr>
+        <td style="color:var(--blue-pale);font-weight:600;">#${o.id.slice(-6).toUpperCase()}</td>
+        <td><div class="item-row-info"><div class="tbl-img">${(o.item_image_url)?`<img src="${o.item_image_url.replace(/"/g,'&quot;')}" alt="">`:'<div class="tbl-img-ph"></div>'}</div><div><div class="item-row-name">${o.item_name}</div></div></div></td>
+        <td>${o.username || o.user_email || '-'}</td>
+        <td style="color:var(--muted)">${o.game_name||''}</td>
+        <td style="color:var(--blue-pale);font-family:'Syne',sans-serif;font-weight:700;">$${Number(o.amount_paid).toFixed(2)}</td>
+        <td><span class="pill ${o.status==='delivered'?'pill-active':o.status==='cancelled'?'pill-sold':o.status==='cancel_requested'?'pill-draft':'pill-draft'}">${o.status==='cancel_requested'?'Cancel requested':o.status}</span></td>
+        <td style="color:var(--muted)">${new Date(o.created_at).toLocaleDateString()}</td>
+        <td>${o.status==='pending'?`<button class="icon-btn edit" title="Mark Delivered" onclick="API.orders.deliver('${o.id}').then(()=>{loadOrdersPage();loadDashboardOrders();loadChatPage();})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button><button class="icon-btn del" title="Cancel Order" onclick="if(confirm('Cancel this order?')) API.orders.cancel('${o.id}').then(()=>{loadOrdersPage();loadDashboardOrders();loadChatPage();})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`:o.status==='cancel_requested'?`<button class="icon-btn edit" title="Approve Cancel" onclick="if(confirm('Approve cancel?')) API.orders.approveCancel('${o.id}').then(()=>{loadOrdersPage();loadDashboardOrders();loadChatPage();})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button><button class="icon-btn del" title="Reject Cancel" onclick="if(confirm('Reject cancel?')) API.orders.rejectCancel('${o.id}').then(()=>{loadOrdersPage();loadDashboardOrders();loadChatPage();})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`:o.status==='cancelled'?`<button class="icon-btn edit" title="Reopen Order" onclick="if(confirm('Reopen this order?')) API.orders.reopen('${o.id}').then(()=>{loadOrdersPage();loadDashboardOrders();loadChatPage();})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>`:''}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="8" style="color:var(--muted);padding:20px;">No orders yet</td></tr>';
+  } catch (e) {
+    const tbody = document.getElementById('ordersTableBody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);padding:20px;">Failed to load</td></tr>';
+  }
+}
+
+// ── LOAD GAMES FOR FORM ──
+async function loadGamesForForm() {
+  try {
+    games = await API.get('/api/games');
+    const sel = document.getElementById('f-game');
+    sel.innerHTML = games.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+  } catch (e) {}
+}
+
+// ── INIT ──
+(async () => {
+  if (!await checkAdmin()) return;
+  await loadGamesForForm();
+  await loadListingsFromAPI();
+  renderCategories();
+  loadOrdersPage();
+  loadDashboardOrders();
+  loadDashboardStats();
+  loadChatPage();
+  loadCategoriesPage();
+  const hashPage = (location.hash || '').replace(/^#/, '');
+  if (hashPage && PAGE_IDS.includes(hashPage)) showPage(hashPage);
+  window.addEventListener('hashchange', () => {
+    const p = (location.hash || '').replace(/^#/, '');
+    if (p && PAGE_IDS.includes(p)) showPage(p);
+  });
+})();
+</script>
+</body>
+</html>
